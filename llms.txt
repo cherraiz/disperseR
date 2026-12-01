@@ -115,6 +115,18 @@ of each argument changes the classification:
 vignette("disperseR")
 ```
 
+## Citation
+
+If you use `disperseR`, please cite the package:
+
+``` r
+
+citation("disperseR")
+```
+
+Each release is archived on Zenodo:
+[doi:10.5281/zenodo.24729661](https://doi.org/10.5281/zenodo.24729661).
+
 ## License
 
 MIT © Cesar Herraiz
