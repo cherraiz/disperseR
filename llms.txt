@@ -23,7 +23,7 @@ density-based clustering (DBSCAN).
 
 ## Installation
 
-Once on CRAN:
+From CRAN:
 
 ``` r
 

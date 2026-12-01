@@ -1,8 +1,15 @@
 # Changelog
 
+## disperseR (development version)
+
+- Fridolin Zimmermann and Sarah Bauduin added as authors.
+- Package website: <https://cherraiz.github.io/disperseR/>.
+
 ## disperseR 0.1.0
 
-- Initial CRAN submission.
+CRAN release: 2026-11-28
+
+- Initial CRAN release.
 - Workflow to classify movement phases:
   [`divide.track.by.gap()`](https://cherraiz.github.io/disperseR/reference/divide.track.by.gap.md),
   [`resample.ctmm()`](https://cherraiz.github.io/disperseR/reference/resample.ctmm.md),

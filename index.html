@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">disperseR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,7 +50,7 @@
 <div class="page-header"><h1 id="disperser">disperseR<a class="anchor" aria-label="anchor" href="#disperser"></a>
 </h1></div>
 <!-- badges: start -->
-<!-- badges: end -->
+
 <p><code>disperseR</code> segments animal movement trajectories into <strong>movement phases</strong>, with a focus on long-range movements. It separates area-restricted phases (ARP), where the animal stays in a limited area, from the movements between them, and classifies each movement according to the network of areas the individual has already visited:</p>
 <table class="table">
 <colgroup>
@@ -92,7 +92,7 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>Once on CRAN:</p>
+<p>From CRAN:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"disperseR"</span><span class="op">)</span></span></code></pre></div>
 <p>Development version from GitHub:</p>
@@ -166,7 +166,7 @@
 </h2>
 <p>The package includes simulated data for five dispersing individuals: <code>sim_tracks</code> (raw locations) and <code>sim_states</code> (regular locations with HMM states).</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/cherraiz/disperseR" class="external-link">disperseR</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://cherraiz.github.io/disperseR/">disperseR</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">eps</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get.epsilon.html">get.epsilon</a></span><span class="op">(</span><span class="va">sim_states</span><span class="op">)</span></span>
 <span><span class="va">arp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get.arp.html">get.arp</a></span><span class="op">(</span><span class="va">sim_states</span>, epsilon <span class="op">=</span> <span class="va">eps</span>, delta.days <span class="op">=</span> <span class="fl">2</span>, pct.state1 <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span>
@@ -207,6 +207,7 @@
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">
+<li><a href="https://cloud.r-project.org/package=disperseR" class="external-link">View on CRAN</a></li>
 <li><a href="https://github.com/cherraiz/disperseR/" class="external-link">Browse source code</a></li>
 <li><a href="https://github.com/cherraiz/disperseR/issues" class="external-link">Report a bug</a></li>
 </ul>
@@ -237,7 +238,12 @@
 </ul>
 </div>
 
-
+<div class="dev-status">
+<h2 data-toc-skip>Dev status</h2>
+<ul class="list-unstyled">
+<li><a href="https://CRAN.R-project.org/package=disperseR" class="external-link"><img src="https://www.r-pkg.org/badges/version/disperseR" alt="CRAN status"></a></li>
+</ul>
+</div>
 
   </aside>
 </div>
