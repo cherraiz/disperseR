@@ -2,6 +2,7 @@
 
 <!-- badges: start -->
 [![CRAN status](https://www.r-pkg.org/badges/version/disperseR)](https://CRAN.R-project.org/package=disperseR)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24729661.svg)](https://doi.org/10.5281/zenodo.24729661)
 <!-- badges: end -->
 
 `disperseR` segments animal movement trajectories into **movement phases**, with
@@ -108,6 +109,17 @@ each argument changes the classification:
 ``` r
 vignette("disperseR")
 ```
+
+## Citation
+
+If you use `disperseR`, please cite the package:
+
+``` r
+citation("disperseR")
+```
+
+Each release is archived on Zenodo:
+[doi:10.5281/zenodo.24729661](https://doi.org/10.5281/zenodo.24729661).
 
 ## License
 
