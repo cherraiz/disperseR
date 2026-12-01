@@ -1,6 +1,11 @@
+# disperseR (development version)
+
+* Fridolin Zimmermann and Sarah Bauduin added as authors.
+* Package website: <https://cherraiz.github.io/disperseR/>.
+
 # disperseR 0.1.0
 
-* Initial CRAN submission.
+* Initial CRAN release.
 * Workflow to classify movement phases: `divide.track.by.gap()`,
   `resample.ctmm()`, `fitHMM.wrap()`, `get.epsilon()`, `get.arp()`,
   `link.arp()`, `class.mov()` and `transfer.disperseR()`.

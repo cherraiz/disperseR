@@ -1,6 +1,7 @@
 # disperseR
 
 <!-- badges: start -->
+[![CRAN status](https://www.r-pkg.org/badges/version/disperseR)](https://CRAN.R-project.org/package=disperseR)
 <!-- badges: end -->
 
 `disperseR` segments animal movement trajectories into **movement phases**, with
@@ -25,7 +26,7 @@ from space use over several days, with density-based clustering (DBSCAN).
 
 ## Installation
 
-Once on CRAN:
+From CRAN:
 
 ``` r
 install.packages("disperseR")

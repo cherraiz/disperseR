@@ -1,6 +1,6 @@
 Package: disperseR
 Title: Classification of Animal Movements
-Version: 0.1.0
+Version: 0.1.0.9000
 Authors@R: c(
     person("Cesar", "Herraiz", email = "c.herraizfer@gmail.com",
            role = c("aut", "cre"), comment = c(ORCID = "0000-0002-4770-2013")),
@@ -18,7 +18,7 @@ Description: Tools to segment and classify animal movement trajectories,
     previously visited areas (unanchored movement, loops, network expansion
     and internal transit).
 License: MIT + file LICENSE
-URL: https://github.com/cherraiz/disperseR
+URL: https://cherraiz.github.io/disperseR/, https://github.com/cherraiz/disperseR
 BugReports: https://github.com/cherraiz/disperseR/issues
 Encoding: UTF-8
 Language: en-GB
