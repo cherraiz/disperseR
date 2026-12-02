@@ -1,7 +1,9 @@
 test_that("get.arp returns a disperseR object with ARP assignments", {
   res <- run_pipeline()$arp
   expect_s3_class(res, "disperseR")
-  expect_named(res, c("data", "models", "cluster_summary", "arp_clusters"))
+  expect_named(res, c("data", "models", "cluster_summary", "arp_clusters", "params"))
+  expect_equal(res$params$get.arp$delta.days, 2)
+  expect_equal(res$params$get.arp$delta.method, "duration")
   expect_type(res$data$arp, "logical")
   expect_true(all(c("cluster_id", "time_s") %in% names(res$data)))
   # Simulation design: M01 and F04 use two nearby patches; stopovers are not ARPs

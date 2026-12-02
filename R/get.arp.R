@@ -43,8 +43,9 @@
 #'   1017--1055. \doi{10.1007/s10618-018-0561-2}
 #'
 #' @return An object of class \code{disperseR} containing the updated dataset with cluster assignments,
-#'   a list of cluster summaries (with \code{dur_days} and \code{presence_days}), and a list of
-#'   filtered ARP clusters.
+#'   a list of cluster summaries (with \code{dur_days} and \code{presence_days}), a list of
+#'   filtered ARP clusters, and \code{params}, the arguments used (\code{link.arp()} and
+#'   \code{class.mov()} add theirs).
 #' @examples
 #' eps <- get.epsilon(sim_states)
 #' arp <- get.arp(sim_states, epsilon = eps, delta.days = 2, pct.state1 = 0.2)
@@ -90,9 +91,11 @@ get.arp <- function(data,
       stop("If 'data' is a list with 'data' and 'models', it must be of class 'disperseR'.")
     }
     models <- data$models
+    params <- data$params
     data <- data$data
   } else if (is.data.frame(data)) {
     models <- NULL
+    params <- NULL
   } else {
     stop("'data' must be either a data.frame or an object of class 'disperseR'")
   }
@@ -224,7 +227,15 @@ get.arp <- function(data,
     cluster_summary = cluster_summary_list,
     arp_clusters = cluster_filtered_list
   )
-  
+
+  # Store the arguments, so that later steps can be rerun with them
+  # Guardar los argumentos, para poder repetir los pasos siguientes con ellos
+  params$get.arp <- list(ids = ids, epsilon = epsilon, minPts = minPts, time.col = time.col,
+                         state.col = state.col, pct.state1 = pct.state1,
+                         delta.days = delta.days, delta.method = delta.method,
+                         group.col = group.col)
+  result$params <- params
+
   class(result) <- "disperseR"
   return(result)
 }

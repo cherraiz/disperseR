@@ -5,6 +5,8 @@ This is an update of disperseR (0.1.0 -> 0.2.0). In this version:
 * `get.arp()` has a new argument, `delta.method`, to measure the time of each
   cluster as its duration (default, as in 0.1.0) or as the time spent inside it.
   Results with the default settings are unchanged.
+* New function `sweep.disperseR()` (with print and plot methods) to explore the
+  classification over a grid of argument values.
 * Two co-authors have been added to Authors@R.
 * The vignette documents the new option.
 

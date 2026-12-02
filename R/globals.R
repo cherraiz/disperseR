@@ -9,5 +9,7 @@ utils::globalVariables(c(
   "y_from", "y_to",
   # draw.track(), draw.timeline(), phase.summary()
   "arp_x", "block", "colour_x_field", "dt", "dt_med", "ph", "step_m", "t", "t_end",
-  "t_start", "value", "x_plot", "xx", "y_plot", "yy"
+  "t_start", "value", "x_plot", "xx", "y_plot", "yy",
+  # sweep.disperseR()
+  "hi", "lo", "med", "modal_phase", "n_phases", "stability"
 ))

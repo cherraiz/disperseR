@@ -211,6 +211,8 @@ link.arp <- function(data,
   data$data$id_x_field <- NULL
   data$data$.time_sec <- NULL
   data$cluster_graphs <- arp_graphs
+  # Store the arguments / Guardar los argumentos
+  data$params$link.arp <- list(thres = thres, time.col = time.col, id.col = id.col)
   
   class(data) <- unique(c("disperseR", class(data)))
   

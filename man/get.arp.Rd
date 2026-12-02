@@ -48,8 +48,9 @@ as a named list.}
 }
 \value{
 An object of class \code{disperseR} containing the updated dataset with cluster assignments,
-a list of cluster summaries (with \code{dur_days} and \code{presence_days}), and a list of
-filtered ARP clusters.
+a list of cluster summaries (with \code{dur_days} and \code{presence_days}), a list of
+filtered ARP clusters, and \code{params}, the arguments used (\code{link.arp()} and
+\code{class.mov()} add theirs).
 }
 \description{
 Identifies spatial Area-Restricted Phase (ARP) clusters using DBSCAN based on spatial

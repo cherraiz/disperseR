@@ -418,7 +418,10 @@ class.mov <- function(data,
   
   data$data <- updated_data
   data$data$id_x_field <- NULL
+  # Store the arguments / Guardar los argumentos
+  data$params$class.mov <- list(id.col = id.col, time.col = time.col, establish = establish,
+                                establish.days = establish.days, arp.links = arp.links)
   class(data) <- unique(c("disperseR", class(data)))
-  
+
   return(data)
 }

@@ -670,6 +670,58 @@ polygon:
 phase_sequence(class.mov(linked, arp.links = "mcp"))[c("M01", "F04")]
 ```
 
+## Calibrating several arguments at once
+
+The sections above change one argument at a time. `sweep.disperseR()` runs
+`get.arp()`, `link.arp()` and `class.mov()` for every combination of the values
+given in `grid`, and summarises how the classification changes. HMMs and `ctmm`
+are fitted only once, before, so each combination takes a fraction of a second:
+
+```{r sweep}
+sw <- sweep.disperseR(sim_states,
+                      grid = list(epsilon = eps * c(0.75, 1, 1.5),
+                                  delta.days = c(1, 2, 3),
+                                  pct.state1 = 0.2,
+                                  thres = c(6, 12, 24, 48) * 3600),
+                      verbose = FALSE)
+sw
+head(sw$runs)
+```
+
+`plot()` shows the number of phases of each type against one argument. The line
+is the median over the values of the other arguments, and the band their range.
+Plateaus, where the counts do not change, indicate values for which the result
+does not depend on that argument:
+
+```{r sweep-counts, fig.height = 3.5}
+plot(sw, param = "thres")
+```
+
+For each location, the *modal phase* is the phase it receives most often across
+the combinations, and its *stability* is the proportion of combinations that give
+it that phase. With `type = "stability"`, the lower strip shows in red the
+periods whose classification depends on the arguments. These periods, and the
+individuals with the lowest mean stability (`sw$individuals`), are the first to
+check on a map:
+
+```{r sweep-stability, fig.height = 3.5}
+plot(sw, type = "stability")
+sw$individuals
+```
+
+Here the unstable periods are the stopovers of F02, F05 and M01, which become
+ARPs with `delta.days = 1`, and the start and end of the loops and of the
+shuttles between patches, which depend on `thres`. Once the values are chosen,
+the workflow is run again with them; the values of any combination are in
+`sw$runs`.
+
+Each object returned by `get.arp()`, `link.arp()` and `class.mov()` also stores
+the arguments used, in `$params`:
+
+```{r params}
+str(mov$params$link.arp)
+```
+
 ## Transferring to the raw fixes
 
 The matching method of `transfer.disperseR()` matters at the transitions
@@ -702,8 +754,9 @@ data.frame(
   4-hour fixes, for example, steps are longer and there are fewer locations per
   day than in this hourly example.
 - Check the HMM states and the clusters on maps (`draw.track()`) before
-  classifying the movements, and compare a few values of each argument, as in
-  this part, to see how robust the classification is.
+  classifying the movements, and compare a few values of each argument with
+  `sweep.disperseR()` to see how robust the classification is and which
+  periods deserve a closer look.
 
 # References
 

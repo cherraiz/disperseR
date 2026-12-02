@@ -9,7 +9,15 @@
   in 0.1.0). This avoids that a place crossed twice, several days apart,
   becomes an area-restricted phase.
 * The cluster summaries of `get.arp()` include the new column `presence_days`.
-* The vignette has a new section, "Duration or presence", on when to use each.
+* New `sweep.disperseR()`: runs `get.arp()`, `link.arp()` and `class.mov()` over a
+  grid of argument values and returns, for each location, its modal phase and
+  its stability (the proportion of combinations that give that phase). Its
+  `plot()` method shows the number of phases against each argument and the
+  periods whose classification depends on the arguments.
+* `get.arp()`, `link.arp()` and `class.mov()` store the arguments used in
+  `$params`.
+* The vignette has two new sections: "Duration or presence" and "Calibrating
+  several arguments at once".
 
 ## Other changes
 
