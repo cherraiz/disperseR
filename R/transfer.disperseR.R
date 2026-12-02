@@ -119,8 +119,12 @@ transfer.disperseR <- function(base.df,
                paste(missing_cols, collapse = ", ")))
   }
   
+  # Corrected objects (reclass.disperseR) also carry the automatic phase and the edited flag
+  # Los objetos corregidos (reclass.disperseR) llevan también la fase automática y la marca
+  edit_cols <- intersect(c("phase_auto", "edited"), names(disperseR.obj$data))
+
   # Helpers
-  
+
   # Applies max.diff: returns NA if differences over the threshold
   apply_maxdiff <- function(val, diff_val, na_val) {
     if (!is.null(max.diff) && diff_val > max.diff) na_val else val
@@ -135,6 +139,11 @@ transfer.disperseR <- function(base.df,
     ind_data_row$linked_clusters <- apply_maxdiff(disperseR_ind$linked_clusters[idx], diff_val, NA_character_)
     ind_data_row$arp_link  <- apply_maxdiff(disperseR_ind$arp_link[idx],  diff_val, NA)
     ind_data_row$phase        <- apply_maxdiff(disperseR_ind$phase[idx],        diff_val, NA_character_)
+    # Columns of manual corrections (reclass.disperseR) / Columnas de correcciones manuales
+    for (cc in edit_cols) {
+      na_val <- if (is.logical(disperseR_ind[[cc]])) NA else NA_character_
+      ind_data_row[[cc]] <- apply_maxdiff(disperseR_ind[[cc]][idx], diff_val, na_val)
+    }
     ind_data_row
   }
   
@@ -162,6 +171,8 @@ transfer.disperseR <- function(base.df,
         ind_data$linked_clusters <- NA_character_
         ind_data$arp_link  <- NA
         ind_data$phase           <- NA_character_
+        if ("phase_auto" %in% edit_cols) ind_data$phase_auto <- NA_character_
+        if ("edited" %in% edit_cols) ind_data$edited <- NA
         ind_data$time_diff       <- NA_real_
         message(paste0("No data in disperseR.obj for individual: ", ind_name))
         return(ind_data)
@@ -255,12 +266,18 @@ transfer.disperseR <- function(base.df,
             is_hr_after  <- phase_after  == "ARP"
             
             if (!is_hr_before && !is_hr_after) {
-              warning(paste0(
-                "Individual '", ind_name, "': phase transition between '",
-                phase_before, "' and '", phase_after,
-                "' does not involve an 'ARP' phase. ",
-                "This should not happen. Assigning closest in time."
-              ))
+              # Two different movement phases next to each other: only possible after a
+              # phase set by hand (reclass.disperseR). The closest in time is used.
+              # Dos fases de movimiento distintas seguidas: solo tras una fase puesta a mano
+              # (reclass.disperseR). Se usa la más cercana en el tiempo.
+              if (length(edit_cols) == 0) {
+                warning(paste0(
+                  "Individual '", ind_name, "': phase transition between '",
+                  phase_before, "' and '", phase_after,
+                  "' does not involve an 'ARP' phase. ",
+                  "This should not happen. Assigning closest in time."
+                ))
+              }
               chosen_idx  <- which.min(abs(t_diffs))
               chosen_diff <- abs(t_diffs[chosen_idx])
               

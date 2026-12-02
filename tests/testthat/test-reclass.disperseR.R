@@ -92,6 +92,23 @@ test_that("corrections can be applied again to another classification", {
   expect_identical(m3$data$phase[m3$data$ID == "F05"], m2$data$phase[m2$data$ID == "F05"])
 })
 
+test_that("transfer.disperseR() carries the corrected phases to the raw fixes", {
+  mov <- run_pipeline()$mov
+  m2 <- reclass.disperseR(mov, action = "not_arp", ID = "M01",
+                          from = "2024-03-26 06:00", to = "2024-03-26 18:30")
+  m2 <- reclass.disperseR(m2, action = "phase", ID = "F05",
+                          from = "2024-03-14 19:00", to = "2024-03-17 00:00",
+                          value = "Type 1")
+  raw <- sim_tracks[sim_tracks$ID %in% c("M01", "F05"), ]
+  out <- expect_no_warning(suppressMessages(
+    transfer.disperseR(raw, m2, id.col = "ID", time.col = "timestamp",
+                       method = "movement", max.diff = 3600)))
+  expect_true(all(c("phase", "phase_auto", "edited") %in% names(out)))
+  ed <- out$edited %in% TRUE
+  expect_true(any(ed & out$ID == "M01"))
+  expect_true(any(out$phase[ed] != out$phase_auto[ed]))
+})
+
 test_that("bad corrections give clear errors", {
   mov <- run_pipeline()$mov
   expect_error(reclass.disperseR(mov, action = "delete", ID = "M01", from = "2024-03-10",
