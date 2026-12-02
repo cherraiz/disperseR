@@ -14,19 +14,46 @@
 #'   classifications. Default is "state".
 #' @param pct.state1 Numeric. Maximum proportion threshold of state 1 points allowed in a cluster. 
 #'   If not provided (NULL), this filter is not applied and a warning is triggered.
-#' @param delta.days Numeric. Minimum duration threshold in days for a cluster to be classified as a 
-#'   ARP area. Duration is computed from the first to the last location assigned to the cluster, 
-#'   regardless of intermediate locations. If not provided (NULL), this filter is not applied and a 
+#' @param delta.days Numeric. Minimum time in days for a cluster to be classified as an ARP,
+#'   measured as set by \code{delta.method}. If not provided (NULL), this filter is not applied and a
 #'   warning is triggered.
-#' @param group.col Character. Optional column name used for grouping when \code{epsilon} is provided 
+#' @param delta.method Character. How the time of a cluster is measured for \code{delta.days}:
+#'   \code{"duration"} (default) or \code{"presence"}. See Details.
+#' @param group.col Character. Optional column name used for grouping when \code{epsilon} is provided
 #'   as a named list.
 #'
-#' @return An object of class \code{disperseR} containing the updated dataset with cluster assignments, 
-#'   a list of cluster summaries, and list of filtered ARP clusters.
+#' @details
+#' DBSCAN groups locations by space only, so a cluster can include locations from several visits.
+#' Two measures of the time of a cluster are computed:
+#' \itemize{
+#'   \item \strong{Duration} (\code{dur_days}): time from the first to the last location of the
+#'     cluster, including the time spent outside it between visits.
+#'   \item \strong{Presence} (\code{presence_days}): time spent inside the cluster, that is, the sum
+#'     of the intervals between consecutive locations that both belong to the cluster (Damiani et
+#'     al. 2018). Absences are not counted.
+#' }
+#' \code{delta.method = "presence"} avoids that a place crossed twice, several days apart, becomes an
+#' ARP because of its long duration. \code{delta.method = "duration"} is more tolerant of
+#' locations that fall outside the cluster while the animal is still in the area (for example with
+#' coarse sampling or a small \code{epsilon}) and of patches used intermittently. Both measures are
+#' always returned in \code{cluster_summary} and \code{arp_clusters}.
+#'
+#' @references Damiani ML, Hachem F, Issa H, Ranc N, Moorcroft P, Cagnacci F (2018) Cluster-based
+#'   trajectory segmentation with local noise. \emph{Data Mining and Knowledge Discovery} 32:
+#'   1017--1055. \doi{10.1007/s10618-018-0561-2}
+#'
+#' @return An object of class \code{disperseR} containing the updated dataset with cluster assignments,
+#'   a list of cluster summaries (with \code{dur_days} and \code{presence_days}), and a list of
+#'   filtered ARP clusters.
 #' @examples
 #' eps <- get.epsilon(sim_states)
 #' arp <- get.arp(sim_states, epsilon = eps, delta.days = 2, pct.state1 = 0.2)
 #' arp$arp_clusters
+#'
+#' # Count only the time spent inside each cluster
+#' arp_p <- get.arp(sim_states, epsilon = eps, delta.days = 2, pct.state1 = 0.2,
+#'                  delta.method = "presence")
+#' arp_p$arp_clusters$M01
 #' @export
 #'
 #' @importFrom dplyr mutate group_by summarise filter pull n
@@ -40,8 +67,15 @@ get.arp <- function(data,
                          state.col = "state",
                          pct.state1 = NULL,
                          delta.days = NULL,
+                         delta.method = "duration",
                          group.col = NULL) {
-  
+
+  # Check delta.method / Comprobar delta.method
+  if (!is.character(delta.method) || length(delta.method) != 1 ||
+      !delta.method %in% c("duration", "presence")) {
+    stop("'delta.method' must be either 'duration' or 'presence'.")
+  }
+
   # Throw warnings if important parameters are NULL
   if (is.null(delta.days)) {
     warning("'delta.days' is NULL. The duration filter will not be applied. This is an important parameter for ARP identification.")
@@ -127,7 +161,16 @@ get.arp <- function(data,
     # Apply DBSCAN (Spatial clustering)
     db <- dbscan::dbscan(coords, eps = eps_val, minPts = minPts)
     data$cluster_id[data[[ids]] == id] <- db$cluster
-    
+
+    # Presence: sum of the intervals between consecutive locations (in time) that both belong
+    # to the same cluster / Presencia: suma de los intervalos entre localizaciones consecutivas
+    # (en el tiempo) que pertenecen ambas al mismo grupo
+    ord <- order(dat$time_s)
+    cl_ord <- db$cluster[ord]
+    dt_next <- c(diff(dat$time_s[ord]), 0) / 86400
+    same_next <- c(cl_ord[-1] == cl_ord[-length(cl_ord)], FALSE)
+    presence <- tapply(ifelse(same_next, dt_next, 0), cl_ord, sum)
+
     # Cluster summary
     cluster_summary <- dat %>%
       dplyr::mutate(cluster_id = db$cluster) %>%
@@ -139,19 +182,25 @@ get.arp <- function(data,
         pct_state1 = mean(.data[[state.col]] == 1),
         n = dplyr::n(),
         .groups = "drop"
-      )
-    
+      ) %>%
+      dplyr::mutate(presence_days = as.numeric(presence[as.character(cluster_id)]),
+                    .after = dur_days)
+
     cluster_summary_list[[as.character(id)]] <- cluster_summary
-    
+
     # Identify ARP clusters as those with
-    # 1. Longer duration than delta.days AND
+    # 1. Duration or presence of at least delta.days AND
     # 2. Lower percentage in state 1 than pct.state1
+    # Identificar como ARP los grupos con
+    # 1. Duración o presencia de al menos delta.days Y
+    # 2. Porcentaje de estado 1 menor que pct.state1
     cluster_filtered <- cluster_summary %>%
       dplyr::filter(cluster_id > 0)
-    
+
     if (!is.null(delta.days)) {
+      time_col <- if (delta.method == "duration") "dur_days" else "presence_days"
       cluster_filtered <- cluster_filtered %>%
-        dplyr::filter(dur_days >= delta.days)
+        dplyr::filter(.data[[time_col]] >= delta.days)
     }
     
     if (!is.null(pct.state1)) {

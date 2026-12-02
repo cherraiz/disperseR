@@ -3,7 +3,7 @@ utils::globalVariables(c(
   "cluster_established", "cluster_id", "cluster_id_linking", "cluster_seq",
   "clusters", "cx", "cy", "dur_days", "duration_days", "from", "gap_val",
   "id_x_field", "is_type_0_2", "label", "linked_clusters", "mov_block", "mov_seq",
-  "n_clusters", "next_gr", "pct_state1", "phase", "phase_raw", "prev_gr", "row_id",
+  "n_clusters", "next_gr", "pct_state1", "phase", "presence_days","phase_raw", "prev_gr", "row_id",
   "end_s", "seq_id", "start_s", "state", "stay_days", "stay_id", "stay_key", "time_diff", "time_s", "time_s_base", "time_seq", "to",
   "within_arp_hull", "x", "x_breaks", "x_from", "x_to", "y", "y_breaks",
   "y_from", "y_to",

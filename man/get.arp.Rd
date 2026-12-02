@@ -13,6 +13,7 @@ get.arp(
   state.col = "state",
   pct.state1 = NULL,
   delta.days = NULL,
+  delta.method = "duration",
   group.col = NULL
 )
 }
@@ -35,24 +36,53 @@ classifications. Default is "state".}
 \item{pct.state1}{Numeric. Maximum proportion threshold of state 1 points allowed in a cluster.
 If not provided (NULL), this filter is not applied and a warning is triggered.}
 
-\item{delta.days}{Numeric. Minimum duration threshold in days for a cluster to be classified as a
-ARP area. Duration is computed from the first to the last location assigned to the cluster,
-regardless of intermediate locations. If not provided (NULL), this filter is not applied and a
+\item{delta.days}{Numeric. Minimum time in days for a cluster to be classified as an ARP,
+measured as set by \code{delta.method}. If not provided (NULL), this filter is not applied and a
 warning is triggered.}
+
+\item{delta.method}{Character. How the time of a cluster is measured for \code{delta.days}:
+\code{"duration"} (default) or \code{"presence"}. See Details.}
 
 \item{group.col}{Character. Optional column name used for grouping when \code{epsilon} is provided
 as a named list.}
 }
 \value{
 An object of class \code{disperseR} containing the updated dataset with cluster assignments,
-a list of cluster summaries, and list of filtered ARP clusters.
+a list of cluster summaries (with \code{dur_days} and \code{presence_days}), and a list of
+filtered ARP clusters.
 }
 \description{
 Identifies spatial Area-Restricted Phase (ARP) clusters using DBSCAN based on spatial
 proximity, duration, and state classification proportions.
 }
+\details{
+DBSCAN groups locations by space only, so a cluster can include locations from several visits.
+Two measures of the time of a cluster are computed:
+\itemize{
+\item \strong{Duration} (\code{dur_days}): time from the first to the last location of the
+cluster, including the time spent outside it between visits.
+\item \strong{Presence} (\code{presence_days}): time spent inside the cluster, that is, the sum
+of the intervals between consecutive locations that both belong to the cluster (Damiani et
+al. 2018). Absences are not counted.
+}
+\code{delta.method = "presence"} avoids that a place crossed twice, several days apart, becomes an
+ARP because of its long duration. \code{delta.method = "duration"} is more tolerant of
+locations that fall outside the cluster while the animal is still in the area (for example with
+coarse sampling or a small \code{epsilon}) and of patches used intermittently. Both measures are
+always returned in \code{cluster_summary} and \code{arp_clusters}.
+}
 \examples{
 eps <- get.epsilon(sim_states)
 arp <- get.arp(sim_states, epsilon = eps, delta.days = 2, pct.state1 = 0.2)
 arp$arp_clusters
+
+# Count only the time spent inside each cluster
+arp_p <- get.arp(sim_states, epsilon = eps, delta.days = 2, pct.state1 = 0.2,
+                 delta.method = "presence")
+arp_p$arp_clusters$M01
+}
+\references{
+Damiani ML, Hachem F, Issa H, Ranc N, Moorcroft P, Cagnacci F (2018) Cluster-based
+trajectory segmentation with local noise. \emph{Data Mining and Knowledge Discovery} 32:
+1017--1055. \doi{10.1007/s10618-018-0561-2}
 }

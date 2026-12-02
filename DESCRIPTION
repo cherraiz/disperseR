@@ -1,6 +1,6 @@
 Package: disperseR
 Title: Classification of Animal Movements
-Version: 0.1.0.9000
+Version: 0.2.0
 Authors@R: c(
     person("Cesar", "Herraiz", email = "c.herraizfer@gmail.com",
            role = c("aut", "cre"), comment = c(ORCID = "0000-0002-4770-2013")),
