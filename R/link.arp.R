@@ -59,6 +59,10 @@ link.arp <- function(data,
   
   # Convert time column to numeric seconds for comparison
   dat <- dat %>% dplyr::mutate(.time_sec = as.numeric(.data[[time.col]]))
+
+  # Manual edits from reclass.disperseR(): TRUE = set as ARP by hand, FALSE = set as not ARP
+  # Correcciones manuales de reclass.disperseR(): TRUE = ARP a mano, FALSE = no ARP a mano
+  dat$.manual <- if ("arp_manual" %in% names(dat)) dat$arp_manual else NA
   
   # Process each individual
   results <- dat %>%
@@ -123,8 +127,17 @@ link.arp <- function(data,
           # Compute temporal gap between ARP blocks flanking the movement block
           delta_t <- t_right - t_left
           
+          # Manual edits are respected: locations set as not ARP are never filled, and
+          # areas set by hand are not linked to a different area
+          # Se respetan las correcciones: las localizaciones marcadas como no ARP no se
+          # rellenan, y las áreas definidas a mano no se enlazan con otra área distinta
+          manual_block <- any(hmm_data$.manual[gap_start:gap_end] %in% FALSE) ||
+            ((hmm_data$.manual[left_end_idx] %in% TRUE ||
+                hmm_data$.manual[right_start_idx] %in% TRUE) &&
+               left_cluster != right_cluster)
+
           # Fill gap if delta_t <= thres
-          if (!is.na(delta_t) && delta_t <= thres) {
+          if (!is.na(delta_t) && delta_t <= thres && !manual_block) {
             hmm_data$arp_linking[gap_start:gap_end] <- TRUE
             # Assign the cluster of the left ARP block
             hmm_data$cluster_id_linking[gap_start:gap_end] <- left_cluster
@@ -141,11 +154,15 @@ link.arp <- function(data,
         dplyr::summarise(
           cluster_seq = list(cluster_id_linking),
           time_seq    = list(.time_sec),
+          manual_seq  = list(.manual),
           .groups     = "drop"
         ) %>%
-        dplyr::mutate(pairs = purrr::map2(cluster_seq, time_seq, function(cls, tms) {
+        dplyr::mutate(pairs = purrr::pmap(list(cluster_seq, time_seq, manual_seq),
+                                          function(cls, tms, man) {
           transitions <- which(diff(cls) != 0)
-          keep <- (tms[transitions + 1] - tms[transitions]) <= thres
+          # Areas set by hand are not linked automatically / Las áreas a mano no se enlazan solas
+          keep <- (tms[transitions + 1] - tms[transitions]) <= thres &
+            !(man[transitions] %in% TRUE | man[transitions + 1] %in% TRUE)
           purrr::map(transitions[keep], ~ c(cls[.x], cls[.x + 1]))
         })) %>%
         dplyr::pull(pairs) %>%
@@ -210,6 +227,7 @@ link.arp <- function(data,
   data$data$mov_seq <- NULL
   data$data$id_x_field <- NULL
   data$data$.time_sec <- NULL
+  data$data$.manual <- NULL
   data$cluster_graphs <- arp_graphs
   # Store the arguments / Guardar los argumentos
   data$params$link.arp <- list(thres = thres, time.col = time.col, id.col = id.col)

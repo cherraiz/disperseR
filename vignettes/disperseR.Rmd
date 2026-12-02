@@ -722,6 +722,56 @@ the arguments used, in `$params`:
 str(mov$params$link.arp)
 ```
 
+## Correcting the classification by hand
+
+No combination of arguments will be right for every individual and period.
+After calibrating, the remaining errors can be corrected by hand with
+`reclass.disperseR()`. Each correction applies to the locations of one
+individual between two times, and the movements are classified again, so the
+phases that depend on a corrected area are updated too.
+
+For example, with the default duration criterion, the daytime rest of M01 just
+before its second area was taken as part of that area (see "Duration or
+presence"). Marking it as not ARP moves the arrival to the evening, and the
+Type 2 movement becomes longer:
+
+```{r reclass-not-arp}
+mov_ed <- reclass.disperseR(mov, action = "not_arp", ID = "M01",
+                            from = "2024-03-26 06:00", to = "2024-03-26 18:30",
+                            comment = "Daytime rest before arrival")
+rbind(automatic = second_area(mov), corrected = second_area(mov_ed))
+```
+
+If two areas are in fact the same area, `"merge"` joins them, given a time when
+the individual was in each one. The movements between them then become loops:
+
+```{r reclass-merge}
+mov_ed <- reclass.disperseR(mov_ed, action = "merge", ID = "M01",
+                            from = "2024-03-10 12:00", to = "2024-03-30 12:00")
+ph_ed <- phase.summary(mov_ed)
+ph_ed[ph_ed$ID == "M01", c("phase", "start", "end", "duration_days")]
+```
+
+The other actions are `"arp"`, to set locations as an ARP (a new area, or the
+area where the individual was at another time), and `"phase"`, to force a label
+that the rules cannot produce. The automatic classification is kept in
+`phase_auto`, the corrected locations are marked in `edited`, and the
+corrections are stored in `$edits`:
+
+```{r reclass-edits}
+mov_ed$edits
+table(automatic = mov_ed$data$phase_auto[mov_ed$data$edited],
+      corrected = mov_ed$data$phase[mov_ed$data$edited])
+```
+
+The corrections refer to individuals and times, not to cluster numbers, so the
+same table can be applied to another classification of the same data, for
+example after changing the arguments, or kept with the analysis scripts:
+
+```{r reclass-again}
+mov_p_ed <- reclass.disperseR(mov_p, edits = mov_ed$edits)
+```
+
 ## Transferring to the raw fixes
 
 The matching method of `transfer.disperseR()` matters at the transitions

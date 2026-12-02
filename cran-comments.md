@@ -7,6 +7,7 @@ This is an update of disperseR (0.1.0 -> 0.2.0). In this version:
   Results with the default settings are unchanged.
 * New function `sweep.disperseR()` (with print and plot methods) to explore the
   classification over a grid of argument values.
+* New function `reclass.disperseR()` to correct the classification by hand.
 * Two co-authors have been added to Authors@R.
 * The vignette documents the new option.
 

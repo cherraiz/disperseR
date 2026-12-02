@@ -51,5 +51,11 @@ print.disperseR <- function(x, id.col = "ID", ...) {
     print(table(df[[id.col]], df$phase, dnn = NULL))
   }
 
+  # Manual corrections (reclass.disperseR) / Correcciones manuales
+  if (!is.null(x$edits) && nrow(x$edits) > 0) {
+    n_loc <- if ("edited" %in% names(df)) sum(df$edited %in% TRUE) else NA
+    cat("  Manual corrections:", nrow(x$edits), "| Locations edited:", n_loc, "\n")
+  }
+
   invisible(x)
 }

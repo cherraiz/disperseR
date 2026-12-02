@@ -31,11 +31,12 @@ reference:
   contents:
   - class.mov
   - transfer.disperseR
-- title: Calibration
-  desc: Run the classification over a grid of argument values and find the periods that depend on them.
+- title: Calibration and correction
+  desc: Run the classification over a grid of argument values, find the periods that depend on them, and correct the classification by hand.
   contents:
   - sweep.disperseR
   - plot.disperseR_sweep
+  - reclass.disperseR
 - title: Summaries and plots
   contents:
   - phase.summary

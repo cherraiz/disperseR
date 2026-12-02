@@ -14,10 +14,16 @@
   its stability (the proportion of combinations that give that phase). Its
   `plot()` method shows the number of phases against each argument and the
   periods whose classification depends on the arguments.
+* New `reclass.disperseR()`: corrects the classification by hand (set
+  locations as ARP or not ARP, merge or split areas, or force a phase) and
+  classifies the movements again, so the phases that depend on a corrected area
+  are updated. The automatic phase is kept in `phase_auto`, and the corrections
+  in `$edits`, which can be applied again to another classification.
 * `get.arp()`, `link.arp()` and `class.mov()` store the arguments used in
   `$params`.
-* The vignette has two new sections: "Duration or presence" and "Calibrating
-  several arguments at once".
+* `link.arp()` respects the corrections made with `reclass.disperseR()`.
+* The vignette has three new sections: "Duration or presence", "Calibrating
+  several arguments at once" and "Correcting the classification by hand".
 
 ## Other changes
 

@@ -10,6 +10,8 @@ utils::globalVariables(c(
   # draw.track(), draw.timeline(), phase.summary()
   "arp_x", "block", "colour_x_field", "dt", "dt_med", "ph", "step_m", "t", "t_end",
   "t_start", "value", "x_plot", "xx", "y_plot", "yy",
+  # link.arp() manual edits / correcciones manuales
+  ".manual", "manual_seq",
   # sweep.disperseR()
   "hi", "lo", "med", "modal_phase", "n_phases", "stability"
 ))
