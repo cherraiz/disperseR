@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">disperseR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,10 +34,20 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="disperser-development-version">disperseR (development version)<a class="anchor" aria-label="anchor" href="#disperser-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.2.0" id="disperser-020">disperseR 0.2.0<a class="anchor" aria-label="anchor" href="#disperser-020"></a></h2>
+<div class="section level3">
+<h3 id="new-features-0-2-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-2-0"></a></h3>
+<ul><li>
+<code><a href="../reference/get.arp.html">get.arp()</a></code> gains <code>delta.method</code>. With <code>"presence"</code>, <code>delta.days</code> is compared with the time actually spent inside each cluster (the sum of the intervals between consecutive locations that both belong to it), instead of the duration from its first to its last location (<code>"duration"</code>, the default, as in 0.1.0). This avoids that a place crossed twice, several days apart, becomes an area-restricted phase.</li>
+<li>The cluster summaries of <code><a href="../reference/get.arp.html">get.arp()</a></code> include the new column <code>presence_days</code>.</li>
+<li>The vignette has a new section, “Duration or presence”, on when to use each.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="other-changes-0-2-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-0-2-0"></a></h3>
 <ul><li>Fridolin Zimmermann and Sarah Bauduin added as authors.</li>
 <li>Package website: <a href="https://cherraiz.github.io/disperseR/" class="uri">https://cherraiz.github.io/disperseR/</a>.</li>
 </ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="disperser-010">disperseR 0.1.0<a class="anchor" aria-label="anchor" href="#disperser-010"></a></h2><p class="text-muted">CRAN release: 2026-11-28</p>
 <ul><li>Initial CRAN release.</li>

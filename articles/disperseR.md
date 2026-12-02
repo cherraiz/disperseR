@@ -288,8 +288,10 @@ draw.step.densities(sim_states, threshold = eps)
 
 [`get.arp()`](https://cherraiz.github.io/disperseR/reference/get.arp.md)
 runs DBSCAN on each individual and keeps as ARPs the clusters that last
-at least `delta.days` (from their first to their last location) and have
-less than `pct.state1` of their locations in the transit state:
+at least `delta.days` and have less than `pct.state1` of their locations
+in the transit state. By default, the time of a cluster is its duration,
+from its first to its last location; with `delta.method = "presence"` it
+is the time actually spent inside it (see Part II):
 
 ``` r
 
@@ -302,13 +304,14 @@ arp
 #> F02 F04 F05 M01 M03 
 #>   4   2   1   4   2
 arp$arp_clusters$F02
-#> # A tibble: 4 × 6
-#>   cluster_id start               end                 dur_days pct_state1     n
-#>        <int> <dttm>              <dttm>                 <dbl>      <dbl> <int>
-#> 1          4 2024-03-03 18:56:18 2024-03-11 19:56:18     8.04    0.0103    194
-#> 2          7 2024-03-13 18:56:18 2024-03-16 17:56:18     2.96    0.0139     72
-#> 3          9 2024-03-17 18:56:18 2024-03-26 19:56:18     9.04    0.00917   218
-#> 4         13 2024-03-29 20:56:18 2024-04-04 20:56:18     6       0         142
+#> # A tibble: 4 × 7
+#>   cluster_id start               end                 dur_days presence_days
+#>        <int> <dttm>              <dttm>                 <dbl>         <dbl>
+#> 1          4 2024-03-03 18:56:18 2024-03-11 19:56:18     8.04          8.04
+#> 2          7 2024-03-13 18:56:18 2024-03-16 17:56:18     2.96          2.96
+#> 3          9 2024-03-17 18:56:18 2024-03-26 19:56:18     9.04          9.04
+#> 4         13 2024-03-29 20:56:18 2024-04-04 20:56:18     6             5.83
+#> # ℹ 2 more variables: pct_state1 <dbl>, n <int>
 ```
 
 ``` r
@@ -716,6 +719,95 @@ rbind("delta.days = 0.5" = tapply(mov_short$data$phase[truth == "stopover"] == "
 #> delta.days = 2     0   0   0
 ```
 
+### Duration or presence
+
+DBSCAN groups locations by space only, so a cluster can join locations
+from different visits.
+[`get.arp()`](https://cherraiz.github.io/disperseR/reference/get.arp.md)
+measures the time of each cluster in two ways and returns both in
+`cluster_summary`:
+
+- **Duration** (`dur_days`, `delta.method = "duration"`, the default):
+  from the first to the last location of the cluster, including the time
+  spent away between visits.
+- **Presence** (`presence_days`, `delta.method = "presence"`): the time
+  spent inside the cluster, as the sum of the intervals between
+  consecutive locations that both belong to it (Damiani et al. 2018).
+  Absences do not count.
+
+The difference matters when an animal passes through the same place more
+than once. M01 rested during the day a short distance before reaching
+its second area, and passed by the same place when it left that area 15
+days later. By duration, this cluster lasts more than 15 days and
+becomes an ARP; by presence, it lasts half a day:
+
+``` r
+
+arp_p <- get.arp(sim_states, epsilon = eps, delta.days = 2, pct.state1 = 0.2,
+                 delta.method = "presence")
+m01 <- arp$cluster_summary$M01
+m01[m01$cluster_id %in% arp$arp_clusters$M01$cluster_id & m01$presence_days < 2, ]
+#> # A tibble: 1 × 7
+#>   cluster_id start               end                 dur_days presence_days
+#>        <int> <dttm>              <dttm>                 <dbl>         <dbl>
+#> 1         13 2024-03-26 06:00:52 2024-04-10 20:00:52     15.6           0.5
+#> # ℹ 2 more variables: pct_state1 <dbl>, n <int>
+rbind(duration = n_clusters(arp), presence = n_clusters(arp_p))
+#>          F02 F04 F05 M01 M03
+#> duration   4   2   1   4   2
+#> presence   4   2   1   3   2
+```
+
+Because that cluster is linked to the second area, by duration the
+arrival starts on the morning of 26 March, more than half a day early,
+and the departure is delayed by a few hours. By presence, the rest stays
+inside the movement, as in the simulation (arrival on 26 March at about
+21:00 and departure on 10 April at about 17:00):
+
+``` r
+
+mov_p <- class.mov(link.arp(arp_p, thres = 24 * 3600))
+second_area <- function(m) {
+  d <- m$data[m$data$ID == "M01" & m$data$phase == "ARP" &
+                m$data$linked_clusters == "arp_2", ]
+  format(range(d$time), "%d %b %H:%M")
+}
+rbind(duration = second_area(mov), presence = second_area(mov_p))
+#>          [,1]           [,2]          
+#> duration "26 Mar 06:00" "10 Apr 20:00"
+#> presence "26 Mar 19:00" "10 Apr 17:00"
+```
+
+Over all individuals, presence classifies fewer travel locations as ARP,
+while the stays are found equally well. Proportion of the locations of
+each simulated behaviour classified as ARP:
+
+``` r
+
+round(sapply(list(duration = mov, presence = mov_p),
+             function(m) tapply(m$data$phase == "ARP", truth, mean)), 3)
+#>          duration presence
+#> stay        0.992    0.992
+#> stopover    0.000    0.000
+#> travel      0.072    0.056
+```
+
+Presence has its own weakness. It only counts the time between
+consecutive locations that are both in the cluster, so any location that
+falls outside the cluster while the animal is still in the area cuts the
+count. This happens more with coarse sampling (with 4-hour fixes, each
+location outside the cluster removes 8 hours) or with a small `epsilon`,
+and then presence underestimates the real stays. Patches used only for
+short visits, such as the paths between the two patches of M01 and F04,
+also have a long duration but a short presence (linking usually recovers
+them as part of the area).
+
+In short, `"presence"` is preferable with dense sampling when animals
+may reuse places along their routes, such as resting sites, corridors or
+migration routes. `"duration"` is more robust with coarse sampling or
+areas used intermittently. Comparing `dur_days` and `presence_days` in
+`cluster_summary` shows whether the choice matters for a given data set.
+
 ### Linking threshold
 
 `thres` decides which short trips out of an ARP are links and which are
@@ -850,6 +942,10 @@ data.frame(
 - Express `delta.days`, `establish.days` and `thres` in terms of the
   biology of the species: how long a settlement must last to be
   meaningful, and how long a trip between nearby patches usually takes.
+- Use `delta.method = "presence"` when animals may pass through the same
+  places more than once and the sampling is dense, and `"duration"` with
+  coarse sampling. Compare `dur_days` and `presence_days` before
+  choosing.
 - `epsilon`, `minPts` and the HMM states depend on the sampling
   interval. With 4-hour fixes, for example, steps are longer and there
   are fewer locations per day than in this hourly example.
@@ -899,6 +995,11 @@ phases. *Landscape Ecology* 41: 72.
 
 Clobert J, Baguette M, Benton TG, Bullock JM (eds) (2012) *Dispersal
 Ecology and Evolution*. Oxford University Press, Oxford.
+
+Damiani ML, Hachem F, Issa H, Ranc N, Moorcroft P, Cagnacci F (2018)
+Cluster-based trajectory segmentation with local noise. *Data Mining and
+Knowledge Discovery* 32: 1017–1055.
+<https://doi.org/10.1007/s10618-018-0561-2>
 
 Edelhoff H, Signer J, Balkenhol N (2016) Path segmentation for
 beginners: an overview of current methods for detecting changes in

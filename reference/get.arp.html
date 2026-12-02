@@ -9,7 +9,7 @@ proximity, duration, and state classification proportions."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">disperseR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,6 +52,7 @@ proximity, duration, and state classification proportions.</p>
 <span>  state.col <span class="op">=</span> <span class="st">"state"</span>,</span>
 <span>  pct.state1 <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  delta.days <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  delta.method <span class="op">=</span> <span class="st">"duration"</span>,</span>
 <span>  group.col <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -93,10 +94,14 @@ If not provided (NULL), this filter is not applied and a warning is triggered.</
 
 
 <dt id="arg-delta-days">delta.days<a class="anchor" aria-label="anchor" href="#arg-delta-days"></a></dt>
-<dd><p>Numeric. Minimum duration threshold in days for a cluster to be classified as a
-ARP area. Duration is computed from the first to the last location assigned to the cluster,
-regardless of intermediate locations. If not provided (NULL), this filter is not applied and a
+<dd><p>Numeric. Minimum time in days for a cluster to be classified as an ARP,
+measured as set by <code>delta.method</code>. If not provided (NULL), this filter is not applied and a
 warning is triggered.</p></dd>
+
+
+<dt id="arg-delta-method">delta.method<a class="anchor" aria-label="anchor" href="#arg-delta-method"></a></dt>
+<dd><p>Character. How the time of a cluster is measured for <code>delta.days</code>:
+<code>"duration"</code> (default) or <code>"presence"</code>. See Details.</p></dd>
 
 
 <dt id="arg-group-col">group.col<a class="anchor" aria-label="anchor" href="#arg-group-col"></a></dt>
@@ -107,7 +112,28 @@ as a named list.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>disperseR</code> containing the updated dataset with cluster assignments,
-a list of cluster summaries, and list of filtered ARP clusters.</p>
+a list of cluster summaries (with <code>dur_days</code> and <code>presence_days</code>), and a list of
+filtered ARP clusters.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>DBSCAN groups locations by space only, so a cluster can include locations from several visits.
+Two measures of the time of a cluster are computed:</p><ul><li><p><strong>Duration</strong> (<code>dur_days</code>): time from the first to the last location of the
+cluster, including the time spent outside it between visits.</p></li>
+<li><p><strong>Presence</strong> (<code>presence_days</code>): time spent inside the cluster, that is, the sum
+of the intervals between consecutive locations that both belong to the cluster (Damiani et
+al. 2018). Absences are not counted.</p></li>
+</ul><p><code>delta.method = "presence"</code> avoids that a place crossed twice, several days apart, becomes an
+ARP because of its long duration. <code>delta.method = "duration"</code> is more tolerant of
+locations that fall outside the cluster while the animal is still in the area (for example with
+coarse sampling or a small <code>epsilon</code>) and of patches used intermittently. Both measures are
+always returned in <code>cluster_summary</code> and <code>arp_clusters</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Damiani ML, Hachem F, Issa H, Ranc N, Moorcroft P, Cagnacci F (2018) Cluster-based
+trajectory segmentation with local noise. <em>Data Mining and Knowledge Discovery</em> 32:
+1017–1055. <a href="https://doi.org/10.1007/s10618-018-0561-2" class="external-link">doi:10.1007/s10618-018-0561-2</a></p>
     </div>
 
     <div class="section level2">
@@ -117,43 +143,60 @@ a list of cluster summaries, and list of filtered ARP clusters.</p>
 <span class="r-in"><span><span class="va">arp</span> <span class="op">&lt;-</span> <span class="fu">get.arp</span><span class="op">(</span><span class="va">sim_states</span>, epsilon <span class="op">=</span> <span class="va">eps</span>, delta.days <span class="op">=</span> <span class="fl">2</span>, pct.state1 <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">arp</span><span class="op">$</span><span class="va">arp_clusters</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $F02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 6</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   cluster_id start               end                 dur_days pct_state1     n</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>          4 2024-03-03 <span style="color: #949494;">18:56:18</span> 2024-03-11 <span style="color: #949494;">19:56:18</span>     8.04    0.010<span style="text-decoration: underline;">3</span>    194</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>          7 2024-03-13 <span style="color: #949494;">18:56:18</span> 2024-03-16 <span style="color: #949494;">17:56:18</span>     2.96    0.013<span style="text-decoration: underline;">9</span>     72</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>          9 2024-03-17 <span style="color: #949494;">18:56:18</span> 2024-03-26 <span style="color: #949494;">19:56:18</span>     9.04    0.009<span style="text-decoration: underline;">17</span>   218</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span>         13 2024-03-29 <span style="color: #949494;">20:56:18</span> 2024-04-04 <span style="color: #949494;">20:56:18</span>     6       0         142</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   cluster_id start               end                 dur_days presence_days</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>          4 2024-03-03 <span style="color: #949494;">18:56:18</span> 2024-03-11 <span style="color: #949494;">19:56:18</span>     8.04          8.04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>          7 2024-03-13 <span style="color: #949494;">18:56:18</span> 2024-03-16 <span style="color: #949494;">17:56:18</span>     2.96          2.96</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>          9 2024-03-17 <span style="color: #949494;">18:56:18</span> 2024-03-26 <span style="color: #949494;">19:56:18</span>     9.04          9.04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span>         13 2024-03-29 <span style="color: #949494;">20:56:18</span> 2024-04-04 <span style="color: #949494;">20:56:18</span>     6             5.83</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: pct_state1 &lt;dbl&gt;, n &lt;int&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $F04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 6</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   cluster_id start               end                 dur_days pct_state1     n</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>          4 2024-03-03 <span style="color: #949494;">19:02:54</span> 2024-03-29 <span style="color: #949494;">18:02:54</span>     26.0     0.037<span style="text-decoration: underline;">0</span>   297</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>          6 2024-03-07 <span style="color: #949494;">01:02:54</span> 2024-04-05 <span style="color: #949494;">05:02:54</span>     29.2     0.045<span style="text-decoration: underline;">2</span>   310</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   cluster_id start               end                 dur_days presence_days</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>          4 2024-03-03 <span style="color: #949494;">19:02:54</span> 2024-03-29 <span style="color: #949494;">18:02:54</span>     26.0          12.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>          6 2024-03-07 <span style="color: #949494;">01:02:54</span> 2024-04-05 <span style="color: #949494;">05:02:54</span>     29.2          12.8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: pct_state1 &lt;dbl&gt;, n &lt;int&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $F05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 6</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   cluster_id start               end                 dur_days pct_state1     n</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>          7 2024-03-08 <span style="color: #949494;">04:56:34</span> 2024-03-14 <span style="color: #949494;">18:56:34</span>     6.58    0.006<span style="text-decoration: underline;">29</span>   159</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   cluster_id start               end                 dur_days presence_days</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>          7 2024-03-08 <span style="color: #949494;">04:56:34</span> 2024-03-14 <span style="color: #949494;">18:56:34</span>     6.58          6.58</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: pct_state1 &lt;dbl&gt;, n &lt;int&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $M01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 6</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   cluster_id start               end                 dur_days pct_state1     n</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>          4 2024-03-04 <span style="color: #949494;">03:00:52</span> 2024-04-19 <span style="color: #949494;">22:00:52</span>     46.8     0.031<span style="text-decoration: underline;">8</span>   346</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>          5 2024-03-07 <span style="color: #949494;">00:00:52</span> 2024-03-21 <span style="color: #949494;">22:00:52</span>     14.9     0.054<span style="text-decoration: underline;">5</span>   165</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>         13 2024-03-26 <span style="color: #949494;">06:00:52</span> 2024-04-10 <span style="color: #949494;">20:00:52</span>     15.6     0.143     14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span>         14 2024-03-26 <span style="color: #949494;">19:00:52</span> 2024-04-10 <span style="color: #949494;">17:00:52</span>     14.9     0.028<span style="text-decoration: underline;">1</span>   285</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   cluster_id start               end                 dur_days presence_days</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>          4 2024-03-04 <span style="color: #949494;">03:00:52</span> 2024-04-19 <span style="color: #949494;">22:00:52</span>     46.8         14.2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>          5 2024-03-07 <span style="color: #949494;">00:00:52</span> 2024-03-21 <span style="color: #949494;">22:00:52</span>     14.9          6.75</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>         13 2024-03-26 <span style="color: #949494;">06:00:52</span> 2024-04-10 <span style="color: #949494;">20:00:52</span>     15.6          0.5 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span>         14 2024-03-26 <span style="color: #949494;">19:00:52</span> 2024-04-10 <span style="color: #949494;">17:00:52</span>     14.9         11.8 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: pct_state1 &lt;dbl&gt;, n &lt;int&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $M03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 6</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   cluster_id start               end                 dur_days pct_state1     n</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>          4 2024-03-03 <span style="color: #949494;">19:00:38</span> 2024-03-10 <span style="color: #949494;">21:00:38</span>     7.08    0.023<span style="text-decoration: underline;">4</span>    171</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>          8 2024-03-16 <span style="color: #949494;">00:00:35</span> 2024-03-24 <span style="color: #949494;">00:00:35</span>     8       0.005<span style="text-decoration: underline;">18</span>   193</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   cluster_id start               end                 dur_days presence_days</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>          4 2024-03-03 <span style="color: #949494;">19:00:38</span> 2024-03-10 <span style="color: #949494;">21:00:38</span>     7.08          7.08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>          8 2024-03-16 <span style="color: #949494;">00:00:35</span> 2024-03-24 <span style="color: #949494;">00:00:35</span>     8             8   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: pct_state1 &lt;dbl&gt;, n &lt;int&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Count only the time spent inside each cluster</span></span></span>
+<span class="r-in"><span><span class="va">arp_p</span> <span class="op">&lt;-</span> <span class="fu">get.arp</span><span class="op">(</span><span class="va">sim_states</span>, epsilon <span class="op">=</span> <span class="va">eps</span>, delta.days <span class="op">=</span> <span class="fl">2</span>, pct.state1 <span class="op">=</span> <span class="fl">0.2</span>,</span></span>
+<span class="r-in"><span>                 delta.method <span class="op">=</span> <span class="st">"presence"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">arp_p</span><span class="op">$</span><span class="va">arp_clusters</span><span class="op">$</span><span class="va">M01</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   cluster_id start               end                 dur_days presence_days</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dttm&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>          4 2024-03-04 <span style="color: #949494;">03:00:52</span> 2024-04-19 <span style="color: #949494;">22:00:52</span>     46.8         14.2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>          5 2024-03-07 <span style="color: #949494;">00:00:52</span> 2024-03-21 <span style="color: #949494;">22:00:52</span>     14.9          6.75</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>         14 2024-03-26 <span style="color: #949494;">19:00:52</span> 2024-04-10 <span style="color: #949494;">17:00:52</span>     14.9         11.8 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: pct_state1 &lt;dbl&gt;, n &lt;int&gt;</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
