@@ -37,6 +37,7 @@ reference:
   - sweep.disperseR
   - plot.disperseR_sweep
   - reclass.disperseR
+  - review.disperseR
 - title: Summaries and plots
   contents:
   - phase.summary

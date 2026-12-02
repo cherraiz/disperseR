@@ -772,6 +772,19 @@ example after changing the arguments, or kept with the analysis scripts:
 mov_p_ed <- reclass.disperseR(mov_p, edits = mov_ed$edits)
 ```
 
+The same corrections can be made with the mouse. `review.disperseR()` opens a
+window, in the RStudio viewer or in the web browser, with the map and the
+timeline of each individual. Locations, whole phases or whole areas are
+selected by clicking or dragging, and each correction is applied at once with
+`reclass.disperseR()`, so the map and the timeline show the new phases. The
+window returns the corrected object, with the corrections in `$edits`
+(it needs the package `shiny`):
+
+```{r review, eval = FALSE}
+mov_ed <- review.disperseR(mov)
+write.csv(mov_ed$edits, "corrections.csv", row.names = FALSE)
+```
+
 ## Transferring to the raw fixes
 
 The matching method of `transfer.disperseR()` matters at the transitions
