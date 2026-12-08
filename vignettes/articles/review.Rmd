@@ -1,0 +1,182 @@
+---
+title: "Reviewing and correcting the classification"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+```{r, echo = FALSE, eval = TRUE, out.width = "100%", fig.alt = "Animation of the review window: a loop is selected, two areas are merged and the movements are reclassified"}
+knitr::include_graphics("review/review.gif")
+```
+
+No set of arguments will classify every individual and every period correctly.
+`disperseR` is designed to be used in two steps: first calibrate the arguments
+(with `sweep.disperseR()`, see the vignette), then review the result and correct
+the remaining errors by hand. `review.disperseR()` opens an interactive window
+for this second step. You select locations on the map or the timeline, choose a
+correction, and the movements are classified again at once, so you see the
+effect of each correction on the rest of the track.
+
+This article goes through the window with the simulated data of the package.
+It needs the package `shiny`.
+
+## Opening the window
+
+```{r}
+library(disperseR)
+
+eps <- get.epsilon(sim_states)
+arp <- get.arp(sim_states, epsilon = eps, delta.days = 2, pct.state1 = 0.2)
+mov <- class.mov(link.arp(arp, thres = 24 * 3600))
+
+mov_ed <- review.disperseR(mov)
+```
+
+The window opens in the RStudio viewer. Use `viewer = "window"` for a separate
+window or `viewer = "browser"` for the web browser, which give more room for
+the map. Use `ids` to review only some individuals.
+
+```{r, echo = FALSE, eval = TRUE, out.width = "100%", fig.alt = "Review window with the controls on the left, and the map and timeline of individual M01 coloured by phase"}
+knitr::include_graphics("review/01-overview.jpg")
+```
+
+On the left are the individual, the way of selecting locations and the
+corrections. On the right are the map of the individual, its timeline and, below
+them, the table of its phases and the list of corrections made so far. The
+colours are those of the phases: ARP in dark grey, Type 0 in blue, Type 1 in
+orange, Type 2 in green and Type 3 in pink.
+
+A good order of work is to start with the individuals and periods that
+`sweep.disperseR()` found least stable (`sw$individuals` and
+`plot(sw, type = "stability")`).
+
+## Selecting
+
+There are three ways of selecting:
+
+- **Locations (drag or click):** drag a rectangle on the map, or a time window on
+  the timeline, or click a single location.
+- **Phase segment (click):** click a location to select the whole phase it belongs
+  to, for example a movement.
+- **Whole area (click):** click an ARP location to select every location of that
+  area, including later visits.
+
+The selected locations are outlined in black on the map and marked with a black
+bar above the timeline. Here, a click on the orange segment of the timeline
+selects the loop of M01:
+
+```{r, echo = FALSE, eval = TRUE, out.width = "100%", fig.alt = "The loop of M01 selected with one click: its locations are outlined on the map and marked above the timeline"}
+knitr::include_graphics("review/02-select-segment.jpg")
+```
+
+## Correcting
+
+The corrections are the same as those of `reclass.disperseR()`:
+
+| Correction | What it does |
+|---|---|
+| Not ARP | The selected locations become part of a movement. |
+| New ARP area | The selected locations form a new area. On part of an existing ARP, this splits it. |
+| Join to area | The selected locations become part of an existing area, chosen from the list. |
+| Merge two areas | Two areas, chosen from the lists, are the same area. No selection is needed. |
+| Set phase | The selected locations get the chosen phase, without reclassifying the rest. Use it only for cases the rules cannot produce. |
+
+After **Apply**, the movements are classified again with the arguments used
+before, so a correction also changes the phases that depend on it. **Undo**
+removes the last correction. A comment can be added to each correction.
+
+### Two areas that are the same area
+
+M01 settles in a first area, moves to a second one, makes a loop and returns to
+the first one. If both areas were in fact the same home range, **Merge two
+areas** joins them:
+
+```{r, echo = FALSE, eval = TRUE, out.width = "100%", fig.alt = "Merge two areas chosen, with the two areas of M01 selected in the lists"}
+knitr::include_graphics("review/03-merge-setup.jpg")
+```
+
+The Type 2 movement to the second area and the Type 3 movement back become loops
+(Type 1), because they now start and end in the same area:
+
+```{r, echo = FALSE, eval = TRUE, out.width = "100%", fig.alt = "After merging, all the movements of M01 between its areas are loops (Type 1)"}
+knitr::include_graphics("review/04-merge-after.jpg")
+```
+
+### A rest that is not part of an area
+
+With the default duration criterion of `get.arp()`, a daytime rest of M01 just
+before reaching its second area was joined to that area (see "Duration or
+presence" in the vignette). Dragging over those hours on the timeline selects
+them:
+
+```{r, echo = FALSE, eval = TRUE, out.width = "100%", fig.alt = "A time window dragged on the timeline selects the daytime rest before the arrival in the second area"}
+knitr::include_graphics("review/05-select-drag.jpg")
+```
+
+With **Not ARP**, they become part of the Type 2 movement, and the arrival in the
+second area moves to the evening:
+
+```{r, echo = FALSE, eval = TRUE, out.width = "100%", fig.alt = "After Not ARP, the rest is part of the Type 2 movement and the correction is listed"}
+knitr::include_graphics("review/06-not-arp-after.jpg")
+```
+
+Short periods are narrow on the timeline of a long track; the text above
+**Clear selection** shows the times selected, to check the selection before
+applying it.
+
+### A stopover that is an area
+
+F05 explores after its release, with several stopovers, before settling. If the
+first stopover is considered a settlement, select it and apply **New ARP area**:
+
+```{r, echo = FALSE, eval = TRUE, out.width = "100%", fig.alt = "The first stopover of F05 selected on the timeline, with New ARP area chosen"}
+knitr::include_graphics("review/07-select-stopover.jpg")
+```
+
+The exploration is then split: the movement before the stopover stays unanchored
+(Type 0), and the movement after it becomes an expansion to a new area (Type 2):
+
+```{r, echo = FALSE, eval = TRUE, out.width = "100%", fig.alt = "After New ARP area, F05 has a Type 0 movement, the new area, and a Type 2 movement"}
+knitr::include_graphics("review/08-new-area-after.jpg")
+```
+
+The tables below the plots show the phases of the individual and all the
+corrections:
+
+```{r, echo = FALSE, eval = TRUE, out.width = "100%", fig.alt = "Tables of the phases of F05 and of the corrections made"}
+knitr::include_graphics("review/09-tables.jpg")
+```
+
+## Finishing and keeping the corrections
+
+**Done** closes the window and returns the corrected object; **Cancel** returns
+the original one. The automatic classification is kept in `phase_auto`, the
+corrected locations are marked in `edited`, and the corrections are stored in
+`$edits`:
+
+```{r}
+mov_ed$edits
+table(automatic = mov_ed$data$phase_auto, corrected = mov_ed$data$phase)
+```
+
+The corrections refer to individuals and times, not to cluster numbers, so they
+can be saved with the analysis and applied again, for example after changing
+the arguments:
+
+```{r}
+write.csv(mov_ed$edits, "corrections.csv", row.names = FALSE)
+
+mov_new <- class.mov(link.arp(get.arp(sim_states, epsilon = eps, delta.days = 2,
+                                      pct.state1 = 0.2, delta.method = "presence"),
+                              thres = 24 * 3600))
+mov_new <- reclass.disperseR(mov_new, edits = read.csv("corrections.csv"))
+```
+
+Finally, `transfer.disperseR()` carries the corrected phases to the original GPS
+fixes, together with `phase_auto` and `edited`:
+
+```{r}
+fixes <- transfer.disperseR(sim_tracks, mov_ed, id.col = "ID",
+                            time.col = "timestamp", max.diff = 3600)
+```
