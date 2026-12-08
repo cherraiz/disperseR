@@ -3,7 +3,7 @@
 <!-- badges: start -->
 [![CRAN status](https://www.r-pkg.org/badges/version/disperseR)](https://CRAN.R-project.org/package=disperseR)
 [![DOI](https://img.shields.io/badge/DOI-10.32614%2FCRAN.package.disperseR-blue)](https://doi.org/10.32614/CRAN.package.disperseR)
-<!-- badges: end -->
+[![R-CMD-check](https://github.com/cherraiz/disperseR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/cherraiz/disperseR/actions/workflows/R-CMD-check.yaml)<!-- badges: end -->
 
 `disperseR` segments animal movement trajectories into **movement phases**, with
 a focus on long-range movements. It separates area-restricted phases (ARP), where the
