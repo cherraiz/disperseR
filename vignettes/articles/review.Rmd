@@ -6,7 +6,7 @@ title: "Reviewing and correcting the classification"
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 ```
 
-```{r, echo = FALSE, eval = TRUE, out.width = "100%", fig.alt = "Animation of the review window: a loop is selected, two areas are merged and the movements are reclassified"}
+```{r, echo = FALSE, eval = TRUE, out.width = "100%", fig.alt = "Animation of the review window: a loop is selected, two areas are merged, and after zooming in a rest is removed from an area"}
 knitr::include_graphics("review/review.gif")
 ```
 
@@ -19,7 +19,7 @@ correction, and the movements are classified again at once, so you see the
 effect of each correction on the rest of the track.
 
 This article goes through the window with the simulated data of the package.
-It needs the package `shiny`.
+It needs the packages `shiny` and `plotly`.
 
 ## Opening the window
 
@@ -51,12 +51,25 @@ A good order of work is to start with the individuals and periods that
 `sweep.disperseR()` found least stable (`sw$individuals` and
 `plot(sw, type = "stability")`).
 
+## Navigating
+
+The map and the timeline are interactive:
+
+- **Mouse wheel:** zoom in and out where the pointer is.
+- **Double click:** back to the whole track.
+- **Hover:** shows the time and the phase of each location.
+- **Toolbar** (top right of each plot, when the pointer is over it): zoom in and
+  out, pan, box selection, lasso selection (map only) and back to the whole track.
+
+The zoom of each plot is kept while you select and correct, and is reset when
+you change individual.
+
 ## Selecting
 
 There are three ways of selecting:
 
-- **Locations (drag or click):** drag a rectangle on the map, or a time window on
-  the timeline, or click a single location.
+- **Locations (drag or click):** drag a box (or a lasso) on the map, or a time
+  window on the timeline, or click a single location.
 - **Phase segment (click):** click a location to select the whole phase it belongs
   to, for example a movement.
 - **Whole area (click):** click an ARP location to select every location of that
@@ -107,23 +120,22 @@ knitr::include_graphics("review/04-merge-after.jpg")
 
 With the default duration criterion of `get.arp()`, a daytime rest of M01 just
 before reaching its second area was joined to that area (see "Duration or
-presence" in the vignette). Dragging over those hours on the timeline selects
-them:
+presence" in the vignette). Twelve hours are only a few pixels on the timeline of
+the whole track, so first zoom in with the mouse wheel around 26 March, then
+drag over those hours. The text above **Clear selection** shows the times
+selected, to check the selection before applying it:
 
-```{r, echo = FALSE, eval = TRUE, out.width = "100%", fig.alt = "A time window dragged on the timeline selects the daytime rest before the arrival in the second area"}
+```{r, echo = FALSE, eval = TRUE, out.width = "100%", fig.alt = "After zooming in on the timeline, a time window dragged over 26 March selects the daytime rest before the arrival in the second area"}
 knitr::include_graphics("review/05-select-drag.jpg")
 ```
 
 With **Not ARP**, they become part of the Type 2 movement, and the arrival in the
-second area moves to the evening:
+second area moves to the evening. The timeline keeps its zoom, so the change is
+easy to see:
 
 ```{r, echo = FALSE, eval = TRUE, out.width = "100%", fig.alt = "After Not ARP, the rest is part of the Type 2 movement and the correction is listed"}
 knitr::include_graphics("review/06-not-arp-after.jpg")
 ```
-
-Short periods are narrow on the timeline of a long track; the text above
-**Clear selection** shows the times selected, to check the selection before
-applying it.
 
 ### A stopover that is an area
 
