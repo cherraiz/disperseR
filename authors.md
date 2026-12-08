@@ -13,16 +13,18 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/cherraiz/disperseR/blob/main/DESCRIPTION)
+[`inst/CITATION`](https://github.com/cherraiz/disperseR/blob/main/inst/CITATION)
 
 Herraiz C, Zimmermann F, Bauduin S (2026). *disperseR: Classification of
-Animal Movements*. R package version 0.2.0,
-<https://cherraiz.github.io/disperseR/>.
+Animal Movements*.
+[doi:10.32614/CRAN.package.disperseR](https://doi.org/10.32614/CRAN.package.disperseR).
+R package, <https://cherraiz.github.io/disperseR/>.
 
     @Manual{,
-      title = {disperseR: Classification of Animal Movements},
+      title = {{disperseR}: Classification of Animal Movements},
       author = {Cesar Herraiz and Fridolin Zimmermann and Sarah Bauduin},
       year = {2026},
-      note = {R package version 0.2.0},
+      note = {R package},
+      doi = {10.32614/CRAN.package.disperseR},
       url = {https://cherraiz.github.io/disperseR/},
     }
