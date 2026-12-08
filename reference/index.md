@@ -42,6 +42,20 @@ locations.
 - [`transfer.disperseR()`](https://cherraiz.github.io/disperseR/reference/transfer.disperseR.md)
   : Transfer classification data from disperseR object to a base dataset
 
+## Calibration and correction
+
+Run the classification over a grid of argument values, find the periods
+that depend on them, and correct the classification by hand.
+
+- [`sweep.disperseR()`](https://cherraiz.github.io/disperseR/reference/sweep.disperseR.md)
+  : Classify movement phases over a grid of parameter values
+- [`plot(`*`<disperseR_sweep>`*`)`](https://cherraiz.github.io/disperseR/reference/plot.disperseR_sweep.md)
+  : Plot the results of a parameter sweep
+- [`reclass.disperseR()`](https://cherraiz.github.io/disperseR/reference/reclass.disperseR.md)
+  : Correct the classification by hand
+- [`review.disperseR()`](https://cherraiz.github.io/disperseR/reference/review.disperseR.md)
+  : Review and correct the classification interactively
+
 ## Summaries and plots
 
 - [`phase.summary()`](https://cherraiz.github.io/disperseR/reference/phase.summary.md)

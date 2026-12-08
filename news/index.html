@@ -40,7 +40,14 @@
 <ul><li>
 <code><a href="../reference/get.arp.html">get.arp()</a></code> gains <code>delta.method</code>. With <code>"presence"</code>, <code>delta.days</code> is compared with the time actually spent inside each cluster (the sum of the intervals between consecutive locations that both belong to it), instead of the duration from its first to its last location (<code>"duration"</code>, the default, as in 0.1.0). This avoids that a place crossed twice, several days apart, becomes an area-restricted phase.</li>
 <li>The cluster summaries of <code><a href="../reference/get.arp.html">get.arp()</a></code> include the new column <code>presence_days</code>.</li>
-<li>The vignette has a new section, “Duration or presence”, on when to use each.</li>
+<li>New <code><a href="../reference/sweep.disperseR.html">sweep.disperseR()</a></code>: runs <code><a href="../reference/get.arp.html">get.arp()</a></code>, <code><a href="../reference/link.arp.html">link.arp()</a></code> and <code><a href="../reference/class.mov.html">class.mov()</a></code> over a grid of argument values and returns, for each location, its modal phase and its stability (the proportion of combinations that give that phase). Its <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method shows the number of phases against each argument and the periods whose classification depends on the arguments.</li>
+<li>New <code><a href="../reference/reclass.disperseR.html">reclass.disperseR()</a></code>: corrects the classification by hand (set locations as ARP or not ARP, merge or split areas, or force a phase) and classifies the movements again, so the phases that depend on a corrected area are updated. The automatic phase is kept in <code>phase_auto</code>, and the corrections in <code>$edits</code>, which can be applied again to another classification.</li>
+<li>New <code><a href="../reference/review.disperseR.html">review.disperseR()</a></code>: interactive window (needs <code>shiny</code>) with the map and the timeline of each individual, to select locations, phases or areas with the mouse and correct them with <code><a href="../reference/reclass.disperseR.html">reclass.disperseR()</a></code>.</li>
+<li>
+<code><a href="../reference/get.arp.html">get.arp()</a></code>, <code><a href="../reference/link.arp.html">link.arp()</a></code> and <code><a href="../reference/class.mov.html">class.mov()</a></code> store the arguments used in <code>$params</code>.</li>
+<li>
+<code><a href="../reference/link.arp.html">link.arp()</a></code> respects the corrections made with <code><a href="../reference/reclass.disperseR.html">reclass.disperseR()</a></code>, and <code><a href="../reference/transfer.disperseR.html">transfer.disperseR()</a></code> also transfers <code>phase_auto</code> and <code>edited</code>.</li>
+<li>The vignette has three new sections: “Duration or presence”, “Calibrating several arguments at once” and “Correcting the classification by hand”.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="other-changes-0-2-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-0-2-0"></a></h3>

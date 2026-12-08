@@ -907,6 +907,211 @@ phase_sequence(class.mov(linked, arp.links = "mcp"))[c("M01", "F04")]
 #>                                              "Type 0 > ARP > Type 1 > ARP > Type 1 > ARP > Type 1 > ARP > Type 1 > ARP > Type 1 > ARP"
 ```
 
+### Calibrating several arguments at once
+
+The sections above change one argument at a time.
+[`sweep.disperseR()`](https://cherraiz.github.io/disperseR/reference/sweep.disperseR.md)
+runs
+[`get.arp()`](https://cherraiz.github.io/disperseR/reference/get.arp.md),
+[`link.arp()`](https://cherraiz.github.io/disperseR/reference/link.arp.md)
+and
+[`class.mov()`](https://cherraiz.github.io/disperseR/reference/class.mov.md)
+for every combination of the values given in `grid`, and summarises how
+the classification changes. HMMs and `ctmm` are fitted only once,
+before, so each combination takes a fraction of a second:
+
+``` r
+
+sw <- sweep.disperseR(sim_states,
+                      grid = list(epsilon = eps * c(0.75, 1, 1.5),
+                                  delta.days = c(1, 2, 3),
+                                  pct.state1 = 0.2,
+                                  thres = c(6, 12, 24, 48) * 3600),
+                      verbose = FALSE)
+sw
+#> <disperseR_sweep>
+#>   Runs: 36 | Individuals: 5 | Locations: 3788 
+#>   Parameters varied: epsilon, delta.days, thres 
+#>   Stability per individual (proportion of runs giving the modal phase):
+#>   ID mean_stability min_stability mean_stability_arp
+#>  F02          0.936         0.611              0.936
+#>  F04          0.987         0.667              0.990
+#>  F05          0.835         0.444              0.939
+#>  M01          0.964         0.583              0.968
+#>  M03          0.999         0.667              0.999
+head(sw$runs)
+#>   run  epsilon delta.days pct.state1 thres ARP Type 0 Type 1 Type 2 Type 3
+#> 1   1 178.8049          1        0.2 21600  22      5      7      9      1
+#> 2   2 238.4065          1        0.2 21600  22      5      7      9      1
+#> 3   3 357.6098          1        0.2 21600  21      5      6      9      1
+#> 4   4 178.8049          2        0.2 21600  18      5      7      5      1
+#> 5   5 238.4065          2        0.2 21600  18      5      7      5      1
+#> 6   6 357.6098          2        0.2 21600  17      5      6      5      1
+#>   Type 2 or Type 1 agreement n_warnings error
+#> 1                2 0.9115628          0  <NA>
+#> 2                1 0.9049630          0  <NA>
+#> 3                1 0.9083949          0  <NA>
+#> 4                2 0.9873284          0  <NA>
+#> 5                1 0.9809926          0  <NA>
+#> 6                1 0.9883844          0  <NA>
+```
+
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) shows the
+number of phases of each type against one argument. The line is the
+median over the values of the other arguments, and the band their range.
+Plateaus, where the counts do not change, indicate values for which the
+result does not depend on that argument:
+
+``` r
+
+plot(sw, param = "thres")
+```
+
+![](disperseR_files/figure-html/sweep-counts-1.png)
+
+For each location, the *modal phase* is the phase it receives most often
+across the combinations, and its *stability* is the proportion of
+combinations that give it that phase. With `type = "stability"`, the
+lower strip shows in red the periods whose classification depends on the
+arguments. These periods, and the individuals with the lowest mean
+stability (`sw$individuals`), are the first to check on a map:
+
+``` r
+
+plot(sw, type = "stability")
+```
+
+![](disperseR_files/figure-html/sweep-stability-1.png)
+
+``` r
+
+sw$individuals
+#>    ID mean_stability min_stability mean_stability_arp
+#> 1 F02      0.9357681     0.6111111          0.9357681
+#> 2 F04      0.9867947     0.6666667          0.9899960
+#> 3 F05      0.8346944     0.4444444          0.9386291
+#> 4 M01      0.9637742     0.5833333          0.9682205
+#> 5 M03      0.9993239     0.6666667          0.9993239
+```
+
+Here the unstable periods are the stopovers of F02, F05 and M01, which
+become ARPs with `delta.days = 1`, and the start and end of the loops
+and of the shuttles between patches, which depend on `thres`. Once the
+values are chosen, the workflow is run again with them; the values of
+any combination are in `sw$runs`.
+
+Each object returned by
+[`get.arp()`](https://cherraiz.github.io/disperseR/reference/get.arp.md),
+[`link.arp()`](https://cherraiz.github.io/disperseR/reference/link.arp.md)
+and
+[`class.mov()`](https://cherraiz.github.io/disperseR/reference/class.mov.md)
+also stores the arguments used, in `$params`:
+
+``` r
+
+str(mov$params$link.arp)
+#> List of 3
+#>  $ thres   : num 86400
+#>  $ time.col: chr "time"
+#>  $ id.col  : chr "ID"
+```
+
+### Correcting the classification by hand
+
+No combination of arguments will be right for every individual and
+period. After calibrating, the remaining errors can be corrected by hand
+with
+[`reclass.disperseR()`](https://cherraiz.github.io/disperseR/reference/reclass.disperseR.md).
+Each correction applies to the locations of one individual between two
+times, and the movements are classified again, so the phases that depend
+on a corrected area are updated too.
+
+For example, with the default duration criterion, the daytime rest of
+M01 just before its second area was taken as part of that area (see
+“Duration or presence”). Marking it as not ARP moves the arrival to the
+evening, and the Type 2 movement becomes longer:
+
+``` r
+
+mov_ed <- reclass.disperseR(mov, action = "not_arp", ID = "M01",
+                            from = "2024-03-26 06:00", to = "2024-03-26 18:30",
+                            comment = "Daytime rest before arrival")
+rbind(automatic = second_area(mov), corrected = second_area(mov_ed))
+#>           [,1]           [,2]          
+#> automatic "26 Mar 06:00" "10 Apr 20:00"
+#> corrected "26 Mar 19:00" "10 Apr 20:00"
+```
+
+If two areas are in fact the same area, `"merge"` joins them, given a
+time when the individual was in each one. The movements between them
+then become loops:
+
+``` r
+
+mov_ed <- reclass.disperseR(mov_ed, action = "merge", ID = "M01",
+                            from = "2024-03-10 12:00", to = "2024-03-30 12:00")
+ph_ed <- phase.summary(mov_ed)
+ph_ed[ph_ed$ID == "M01", c("phase", "start", "end", "duration_days")]
+#>     phase               start                 end duration_days
+#> 18 Type 0 2024-03-01 12:00:52 2024-03-04 02:00:52      2.583333
+#> 19    ARP 2024-03-04 03:00:52 2024-03-21 22:00:52     17.791667
+#> 20 Type 1 2024-03-21 23:00:52 2024-03-26 18:00:52      4.791667
+#> 21    ARP 2024-03-26 19:00:52 2024-04-02 18:00:52      6.958333
+#> 22 Type 1 2024-04-02 19:00:52 2024-04-05 18:00:52      2.958333
+#> 23    ARP 2024-04-05 19:00:52 2024-04-10 20:00:52      5.041667
+#> 24 Type 1 2024-04-10 21:00:52 2024-04-14 19:00:52      3.916667
+#> 25    ARP 2024-04-14 20:00:52 2024-04-19 22:00:52      5.083333
+```
+
+The other actions are `"arp"`, to set locations as an ARP (a new area,
+or the area where the individual was at another time), and `"phase"`, to
+force a label that the rules cannot produce. The automatic
+classification is kept in `phase_auto`, the corrected locations are
+marked in `edited`, and the corrections are stored in `$edits`:
+
+``` r
+
+mov_ed$edits
+#>    action  ID                from                  to value
+#> 1 not_arp M01 2024-03-26 06:00:00 2024-03-26 18:30:00  <NA>
+#> 2   merge M01 2024-03-10 12:00:00 2024-03-30 12:00:00  <NA>
+#>                       comment
+#> 1 Daytime rest before arrival
+#> 2                        <NA>
+table(automatic = mov_ed$data$phase_auto[mov_ed$data$edited],
+      corrected = mov_ed$data$phase[mov_ed$data$edited])
+#>          corrected
+#> automatic ARP Type 1
+#>       ARP 285     13
+```
+
+The corrections refer to individuals and times, not to cluster numbers,
+so the same table can be applied to another classification of the same
+data, for example after changing the arguments, or kept with the
+analysis scripts:
+
+``` r
+
+mov_p_ed <- reclass.disperseR(mov_p, edits = mov_ed$edits)
+```
+
+The same corrections can be made with the mouse.
+[`review.disperseR()`](https://cherraiz.github.io/disperseR/reference/review.disperseR.md)
+opens a window, in the RStudio viewer or in the web browser, with the
+map and the timeline of each individual. Locations, whole phases or
+whole areas are selected by clicking or dragging, and each correction is
+applied at once with
+[`reclass.disperseR()`](https://cherraiz.github.io/disperseR/reference/reclass.disperseR.md),
+so the map and the timeline show the new phases. The window returns the
+corrected object, with the corrections in `$edits` (it needs the package
+`shiny`):
+
+``` r
+
+mov_ed <- review.disperseR(mov)
+write.csv(mov_ed$edits, "corrections.csv", row.names = FALSE)
+```
+
 ### Transferring to the raw fixes
 
 The matching method of
@@ -952,7 +1157,10 @@ data.frame(
 - Check the HMM states and the clusters on maps
   ([`draw.track()`](https://cherraiz.github.io/disperseR/reference/draw.track.md))
   before classifying the movements, and compare a few values of each
-  argument, as in this part, to see how robust the classification is.
+  argument with
+  [`sweep.disperseR()`](https://cherraiz.github.io/disperseR/reference/sweep.disperseR.md)
+  to see how robust the classification is and which periods deserve a
+  closer look.
 
 ## References
 

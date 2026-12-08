@@ -14,8 +14,46 @@
 - The cluster summaries of
   [`get.arp()`](https://cherraiz.github.io/disperseR/reference/get.arp.md)
   include the new column `presence_days`.
-- The vignette has a new section, “Duration or presence”, on when to use
-  each.
+- New
+  [`sweep.disperseR()`](https://cherraiz.github.io/disperseR/reference/sweep.disperseR.md):
+  runs
+  [`get.arp()`](https://cherraiz.github.io/disperseR/reference/get.arp.md),
+  [`link.arp()`](https://cherraiz.github.io/disperseR/reference/link.arp.md)
+  and
+  [`class.mov()`](https://cherraiz.github.io/disperseR/reference/class.mov.md)
+  over a grid of argument values and returns, for each location, its
+  modal phase and its stability (the proportion of combinations that
+  give that phase). Its
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) method shows
+  the number of phases against each argument and the periods whose
+  classification depends on the arguments.
+- New
+  [`reclass.disperseR()`](https://cherraiz.github.io/disperseR/reference/reclass.disperseR.md):
+  corrects the classification by hand (set locations as ARP or not ARP,
+  merge or split areas, or force a phase) and classifies the movements
+  again, so the phases that depend on a corrected area are updated. The
+  automatic phase is kept in `phase_auto`, and the corrections in
+  `$edits`, which can be applied again to another classification.
+- New
+  [`review.disperseR()`](https://cherraiz.github.io/disperseR/reference/review.disperseR.md):
+  interactive window (needs `shiny`) with the map and the timeline of
+  each individual, to select locations, phases or areas with the mouse
+  and correct them with
+  [`reclass.disperseR()`](https://cherraiz.github.io/disperseR/reference/reclass.disperseR.md).
+- [`get.arp()`](https://cherraiz.github.io/disperseR/reference/get.arp.md),
+  [`link.arp()`](https://cherraiz.github.io/disperseR/reference/link.arp.md)
+  and
+  [`class.mov()`](https://cherraiz.github.io/disperseR/reference/class.mov.md)
+  store the arguments used in `$params`.
+- [`link.arp()`](https://cherraiz.github.io/disperseR/reference/link.arp.md)
+  respects the corrections made with
+  [`reclass.disperseR()`](https://cherraiz.github.io/disperseR/reference/reclass.disperseR.md),
+  and
+  [`transfer.disperseR()`](https://cherraiz.github.io/disperseR/reference/transfer.disperseR.md)
+  also transfers `phase_auto` and `edited`.
+- The vignette has three new sections: “Duration or presence”,
+  “Calibrating several arguments at once” and “Correcting the
+  classification by hand”.
 
 ### Other changes
 

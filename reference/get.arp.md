@@ -78,7 +78,12 @@ get.arp(
 
 An object of class `disperseR` containing the updated dataset with
 cluster assignments, a list of cluster summaries (with `dur_days` and
-`presence_days`), and a list of filtered ARP clusters.
+`presence_days`), a list of filtered ARP clusters, and `params`, the
+arguments used
+([`link.arp()`](https://cherraiz.github.io/disperseR/reference/link.arp.md)
+and
+[`class.mov()`](https://cherraiz.github.io/disperseR/reference/class.mov.md)
+add theirs).
 
 ## Details
 
