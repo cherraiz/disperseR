@@ -102,9 +102,11 @@ Whether an ARP is a home range or a temporary stop depends on how long it lasts
 and on the questions of the study, which is why the duration criteria are
 arguments of the functions.
 
-This vignette has two parts. **Part I** goes through the workflow with a
+This vignette has three parts. **Part I** goes through the workflow with a
 simulated data set. **Part II** shows how the main arguments change the
-classification, and why.
+classification, and why. **Part III** shows how to check the classification,
+by comparing many values of the arguments at once, and how to correct it by
+hand.
 
 # Part I. The workflow
 
@@ -367,7 +369,7 @@ raw_phases <- transfer.disperseR(sim_tracks, mov, id.col = "ID",
 table(raw_phases$ID, raw_phases$phase)
 ```
 
-# Part II. How choices change the classification
+# Part II. How the arguments change the classification
 
 The classification depends on the arguments, and the right values depend on the
 species, the sampling interval and the question. This part shows the effect of
@@ -670,9 +672,38 @@ polygon:
 phase_sequence(class.mov(linked, arp.links = "mcp"))[c("M01", "F04")]
 ```
 
+## Transferring to the raw fixes
+
+The matching method of `transfer.disperseR()` matters at the transitions
+between phases. `"temporal"` takes the nearest location in time; `"forward"`
+and `"backward"` the nearest later or earlier one; `"spatial"` the nearest in
+space, which may be far in time; and `"movement"` and `"arp"` give priority to
+the movement or to the ARP phase when a fix falls between both:
+
+```{r transfer-methods, message = FALSE}
+methods <- c("temporal", "spatial", "forward", "backward", "movement", "arp")
+tr <- lapply(setNames(methods, methods), function(m)
+  transfer.disperseR(sim_tracks, mov, id.col = "ID", time.col = "timestamp",
+                     method = m, max.diff = 3600))
+data.frame(
+  agreement_with_temporal = round(sapply(tr, function(d)
+    mean(d$phase == tr$temporal$phase, na.rm = TRUE)), 3),
+  fixes_in_ARP = sapply(tr, function(d) sum(d$phase == "ARP", na.rm = TRUE)),
+  no_match_within_1h = sapply(tr, function(d) sum(is.na(d$phase))))
+```
+
+# Part III. Checking and correcting the classification
+
+In practice, the arguments are chosen by trying several values and checking the
+result, and the errors that remain for some individuals or periods are
+corrected by hand. This part shows the tools for both steps:
+`sweep.disperseR()` to compare many values at once and find the periods that
+depend on them, and `reclass.disperseR()` and `review.disperseR()` to correct
+the classification.
+
 ## Calibrating several arguments at once
 
-The sections above change one argument at a time. `sweep.disperseR()` runs
+Part II changes one argument at a time. `sweep.disperseR()` runs
 `get.arp()`, `link.arp()` and `class.mov()` for every combination of the values
 given in `grid`, and summarises how the classification changes. HMMs and `ctmm`
 are fitted only once, before, so each combination takes a fraction of a second:
@@ -787,28 +818,12 @@ mov_ed <- review.disperseR(mov)
 write.csv(mov_ed$edits, "corrections.csv", row.names = FALSE)
 ```
 
-## Transferring to the raw fixes
+# Practical recommendations
 
-The matching method of `transfer.disperseR()` matters at the transitions
-between phases. `"temporal"` takes the nearest location in time; `"forward"`
-and `"backward"` the nearest later or earlier one; `"spatial"` the nearest in
-space, which may be far in time; and `"movement"` and `"arp"` give priority to
-the movement or to the ARP phase when a fix falls between both:
-
-```{r transfer-methods, message = FALSE}
-methods <- c("temporal", "spatial", "forward", "backward", "movement", "arp")
-tr <- lapply(setNames(methods, methods), function(m)
-  transfer.disperseR(sim_tracks, mov, id.col = "ID", time.col = "timestamp",
-                     method = m, max.diff = 3600))
-data.frame(
-  agreement_with_temporal = round(sapply(tr, function(d)
-    mean(d$phase == tr$temporal$phase, na.rm = TRUE)), 3),
-  fixes_in_ARP = sapply(tr, function(d) sum(d$phase == "ARP", na.rm = TRUE)),
-  no_match_within_1h = sapply(tr, function(d) sum(is.na(d$phase))))
-```
-
-## Practical recommendations
-
+- Work in three steps: classify with values based on the biology of the
+  species (Part I), compare several values with `sweep.disperseR()` to find the
+  individuals and periods that depend on them (Parts II and III), and check and
+  correct those with `review.disperseR()` (Part III).
 - Express `delta.days`, `establish.days` and `thres` in terms of the biology of
   the species: how long a settlement must last to be meaningful, and how long a
   trip between nearby patches usually takes.
@@ -819,9 +834,7 @@ data.frame(
   4-hour fixes, for example, steps are longer and there are fewer locations per
   day than in this hourly example.
 - Check the HMM states and the clusters on maps (`draw.track()`) before
-  classifying the movements, and compare a few values of each argument with
-  `sweep.disperseR()` to see how robust the classification is and which
-  periods deserve a closer look.
+  classifying the movements.
 
 # References
 
