@@ -78,6 +78,11 @@ test_that("the review app selects, corrects and undoes", {
     session$setInputs(`plotly_relayout-tl` =
                         '{"xaxis.range[0]":"2024-03-20","xaxis.range[1]":"2024-03-30"}')
     expect_equal(zoom$tl$x, c("2024-03-20", "2024-03-30"))
+    # The zoom of the NSD axis is kept too / También se mantiene el zoom del eje del NSD
+    session$setInputs(`plotly_relayout-tl` =
+                        paste0('{"xaxis.range[0]":"2024-03-20","xaxis.range[1]":"2024-03-30",',
+                               '"yaxis2.range[0]":500,"yaxis2.range[1]":1700}'))
+    expect_equal(zoom$tl$y2, c(500, 1700))
     session$setInputs(`plotly_relayout-tl` = '{"xaxis.autorange":true}')
     expect_null(zoom$tl)
     session$setInputs(`plotly_relayout-tl` =

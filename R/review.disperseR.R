@@ -104,7 +104,8 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
 
   ui <- shiny::fluidPage(
     shiny::tags$style(shiny::HTML(
-      "body {font-size: 14px;} .well {padding: 10px;} h4 {margin-top: 6px;}")),
+      paste("body {font-size: 14px;} .well {padding: 10px;} h4 {margin-top: 6px;}",
+            ".tab-content td, .tab-content th {white-space: nowrap;}"))),
     shiny::sidebarLayout(
       shiny::sidebarPanel(
         width = 3,
@@ -224,6 +225,10 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
       if ("y" %in% axes && !is.null(r[["yaxis.range[0]"]])) {
         out$y <- c(r[["yaxis.range[0]"]], r[["yaxis.range[1]"]])
       }
+      # NSD axis of the timeline / Eje del NSD de la línea temporal
+      if ("y2" %in% axes && !is.null(r[["yaxis2.range[0]"]])) {
+        out$y2 <- c(r[["yaxis2.range[0]"]], r[["yaxis2.range[1]"]])
+      }
       out
     }
     shiny::observeEvent(plotly::event_data("plotly_relayout", source = "map"), {
@@ -231,7 +236,7 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
       if (!identical(z, "keep")) zoom$map <- z
     })
     shiny::observeEvent(plotly::event_data("plotly_relayout", source = "tl"), {
-      z <- read_zoom(plotly::event_data("plotly_relayout", source = "tl"), "x")
+      z <- read_zoom(plotly::event_data("plotly_relayout", source = "tl"), c("x", "y2"))
       if (!identical(z, "keep")) zoom$tl <- z
     })
     
@@ -417,7 +422,8 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
                           yaxis = list(title = "", range = c(0.4, 2.1), fixedrange = TRUE,
                                        showticklabels = FALSE, showgrid = FALSE,
                                        zeroline = FALSE),
-                          yaxis2 = list(title = "NSD (km\u00b2)", rangemode = "tozero"),
+                          yaxis2 = c(list(title = "NSD (km\u00b2)", rangemode = "tozero"),
+                                     if (!is.null(zt$y2)) list(range = zt$y2)),
                           uirevision = input$id, selectionrevision = sel_rev(),
                           margin = list(t = 28, b = 30))
       p <- plotly::config(p, scrollZoom = TRUE, displaylogo = FALSE, doubleClick = "autosize",
@@ -464,6 +470,10 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
         return()
       }
       vg <- .svf(s$time_s, s$x, s$y)
+      if (nrow(vg) == 0) {
+        vg_res(list(msg = "The selection is too short for a variogram."))
+        return()
+      }
       vg_res(list(vg = vg,
                   msg = paste0("Variogram of ", nrow(s), " locations, ",
                                format(min(s[[time.col]]), "%d %b %H:%M", tz = tz), " to ",
