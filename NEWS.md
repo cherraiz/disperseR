@@ -19,9 +19,11 @@
   classifies the movements again, so the phases that depend on a corrected area
   are updated. The automatic phase is kept in `phase_auto`, and the corrections
   in `$edits`, which can be applied again to another classification.
-* New `review.disperseR()`: interactive window (needs `shiny`) with the map and
-  the timeline of each individual, to select locations, phases or areas with
-  the mouse and correct them with `reclass.disperseR()`.
+* New `review.disperseR()`: interactive window (needs `shiny` and `plotly`)
+  with the map and the timeline of each individual, which can be zoomed with
+  the mouse wheel, to select locations, phases or areas with the mouse and
+  correct them with `reclass.disperseR()`. A website article shows how to use
+  it.
 * `get.arp()`, `link.arp()` and `class.mov()` store the arguments used in
   `$params`.
 * `link.arp()` respects the corrections made with `reclass.disperseR()`, and

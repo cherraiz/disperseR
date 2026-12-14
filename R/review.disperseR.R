@@ -8,10 +8,14 @@
 #'   corrected object is returned, with all the corrections in \code{$edits}.
 #'
 #' @details
-#' \strong{Selecting.} With \emph{Locations}, drag a rectangle on the map or a time window on
-#' the timeline, or click a single location. With \emph{Phase segment}, click a location to
-#' select the whole phase it belongs to (for example a movement). With \emph{Whole area}, click
-#' an ARP location to select all the locations of that area.
+#' \strong{Navigating.} The map and the timeline are interactive: the mouse wheel zooms in and
+#' out, a double click returns to the whole track, and the toolbar above each plot offers pan,
+#' box and lasso selection. Hovering over a location shows its time and phase.
+#'
+#' \strong{Selecting.} With \emph{Locations}, drag a box (or a lasso) on the map, or a time
+#' window on the timeline, or click a single location. With \emph{Phase segment}, click a
+#' location to select the whole phase it belongs to (for example a movement). With
+#' \emph{Whole area}, click an ARP location to select all the locations of that area.
 #'
 #' \strong{Correcting.} The corrections are those of \code{reclass.disperseR()}: \emph{Not ARP},
 #' \emph{New ARP area}, \emph{Join to area} (the selection becomes part of an existing area),
@@ -21,7 +25,7 @@
 #'
 #' The corrections are stored in \code{$edits} of the returned object, so they can be saved
 #' (for example with \code{write.csv()}) and applied again with \code{reclass.disperseR()}.
-#' This function needs the package \pkg{shiny}.
+#' This function needs the packages \pkg{shiny} and \pkg{plotly}.
 #'
 #' @param data An object of class \code{disperseR} returned by \code{\link{class.mov}()} or
 #'   \code{reclass.disperseR()}, with \code{x} and \code{y} coordinates.
@@ -33,7 +37,8 @@
 #'   closed with \emph{Cancel}).
 #' @seealso \code{\link{reclass.disperseR}()}, \code{\link{sweep.disperseR}()}.
 #' @examples
-#' if (interactive() && requireNamespace("shiny", quietly = TRUE)) {
+#' if (interactive() && requireNamespace("shiny", quietly = TRUE) &&
+#'     requireNamespace("plotly", quietly = TRUE)) {
 #'   eps <- get.epsilon(sim_states)
 #'   arp <- get.arp(sim_states, epsilon = eps, delta.days = 2, pct.state1 = 0.2)
 #'   mov <- class.mov(link.arp(arp, thres = 24 * 3600))
@@ -42,9 +47,6 @@
 #' }
 #' @export
 review.disperseR <- function(data, ids = NULL, viewer = "pane") {
-  if (!requireNamespace("shiny", quietly = TRUE)) {
-    stop("review.disperseR() needs the package 'shiny'. Install it with install.packages(\"shiny\").")
-  }
   if (!viewer %in% c("pane", "window", "browser")) {
     stop("'viewer' must be 'pane', 'window' or 'browser'.")
   }
@@ -60,6 +62,12 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
 # Build the shiny app of review.disperseR() / Construir la app de review.disperseR()
 .review_app <- function(data, ids = NULL) {
 
+  for (pkg in c("shiny", "plotly")) {
+    if (!requireNamespace(pkg, quietly = TRUE)) {
+      stop("review.disperseR() needs the package '", pkg, "'. Install it with ",
+           "install.packages(\"", pkg, "\").")
+    }
+  }
   if (!inherits(data, "disperseR") || !"data" %in% names(data)) {
     stop("'data' must be an object of class 'disperseR'.")
   }
@@ -86,7 +94,7 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
 
   ui <- shiny::fluidPage(
     shiny::tags$style(shiny::HTML(
-      "body {font-size: 13px;} .well {padding: 10px;} h4 {margin-top: 6px;}")),
+      "body {font-size: 14px;} .well {padding: 10px;} h4 {margin-top: 6px;}")),
     shiny::sidebarLayout(
       shiny::sidebarPanel(
         width = 3,
@@ -123,11 +131,10 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
       ),
       shiny::mainPanel(
         width = 9,
-        shiny::plotOutput("map", height = "440px", click = "map_click",
-                          brush = shiny::brushOpts("map_brush", resetOnNew = TRUE)),
-        shiny::plotOutput("timeline", height = "120px", click = "tl_click",
-                          brush = shiny::brushOpts("tl_brush", direction = "x",
-                                                   resetOnNew = TRUE)),
+        shiny::helpText("Mouse wheel: zoom. Double click: whole track. ",
+                        "Drag: select. Hover: time and phase."),
+        plotly::plotlyOutput("map", height = "440px"),
+        plotly::plotlyOutput("timeline", height = "150px"),
         shiny::fluidRow(
           shiny::column(5, shiny::h4("Phases"), shiny::tableOutput("phases")),
           shiny::column(7, shiny::h4("Corrections"), shiny::tableOutput("edits"))
@@ -141,6 +148,12 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
     current <- shiny::reactiveVal(data)
     history <- shiny::reactiveVal(list())
     selected <- shiny::reactiveVal(numeric(0))   # time_s of selected locations
+    sel_rev <- shiny::reactiveVal(0)             # clears the selection box in the plots
+
+    set_selected <- function(times) {
+      selected(times)
+      sel_rev(shiny::isolate(sel_rev()) + 1)
+    }
 
     # Locations of the individual, in time order / Localizaciones del individuo, en orden
     ind_data <- shiny::reactive({
@@ -150,6 +163,7 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
       blk <- paste(d$phase, ifelse(d$phase == "ARP", d$linked_clusters, ""))
       d$.block <- cumsum(c(TRUE, blk[-1] != blk[-length(blk)]))
       d$.sel <- d$time_s %in% selected()
+      d$.label <- paste0(format(d[[time.col]], "%d %b %H:%M", tz = tz), "<br>", d$phase)
       d
     })
 
@@ -176,42 +190,71 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
                                selected = if (length(a) > 1) a[2] else a[1])
     })
 
-    shiny::observeEvent(input$id, selected(numeric(0)))
-    shiny::observeEvent(input$clear, selected(numeric(0)))
-
-    # Selection by brushing / Selección arrastrando
-    shiny::observeEvent(input$map_brush, {
-      b <- input$map_brush
-      d <- ind_data()
-      selected(d$time_s[d$x >= b$xmin & d$x <= b$xmax & d$y >= b$ymin & d$y <= b$ymax])
+    # Zoom of each plot, kept when the plots are drawn again
+    # Zoom de cada gráfico, que se mantiene al redibujarlos
+    zoom <- shiny::reactiveValues(map = NULL, tl = NULL)
+    read_zoom <- function(r, axes) {
+      if (is.null(r)) return("keep")
+      if (isTRUE(r[["xaxis.autorange"]])) return(NULL)
+      if (is.null(r[["xaxis.range[0]"]])) return("keep")
+      out <- list(x = c(r[["xaxis.range[0]"]], r[["xaxis.range[1]"]]))
+      if ("y" %in% axes && !is.null(r[["yaxis.range[0]"]])) {
+        out$y <- c(r[["yaxis.range[0]"]], r[["yaxis.range[1]"]])
+      }
+      out
+    }
+    shiny::observeEvent(plotly::event_data("plotly_relayout", source = "map"), {
+      z <- read_zoom(plotly::event_data("plotly_relayout", source = "map"), c("x", "y"))
+      if (!identical(z, "keep")) zoom$map <- z
     })
-    shiny::observeEvent(input$tl_brush, {
-      b <- input$tl_brush
-      d <- ind_data()
-      selected(d$time_s[d$time_s >= b$xmin & d$time_s <= b$xmax])
+    shiny::observeEvent(plotly::event_data("plotly_relayout", source = "tl"), {
+      z <- read_zoom(plotly::event_data("plotly_relayout", source = "tl"), "x")
+      if (!identical(z, "keep")) zoom$tl <- z
+    })
+    
+    shiny::observeEvent(input$id, {
+      zoom$map <- NULL
+      zoom$tl <- NULL
+      set_selected(numeric(0))
+    })
+    shiny::observeEvent(input$clear, set_selected(numeric(0)))
+
+    # Selection with a box or lasso, on the map or the timeline
+    # Selección con caja o lazo, en el mapa o en la línea temporal
+    selected_keys <- function(ev) {
+      if (is.null(ev) || length(ev) == 0 || is.null(ev$key)) return(numeric(0))
+      k <- suppressWarnings(as.numeric(unlist(ev$key)))
+      k[!is.na(k)]
+    }
+    shiny::observeEvent(plotly::event_data("plotly_selected", source = "map"), {
+      k <- selected_keys(plotly::event_data("plotly_selected", source = "map"))
+      if (length(k) > 0) set_selected(intersect(k, ind_data()$time_s))
+    })
+    shiny::observeEvent(plotly::event_data("plotly_selected", source = "tl"), {
+      k <- selected_keys(plotly::event_data("plotly_selected", source = "tl"))
+      if (length(k) > 0) set_selected(intersect(k, ind_data()$time_s))
     })
 
     # Selection by clicking / Selección con clic
-    select_from <- function(i) {
+    select_from <- function(key) {
       d <- ind_data()
-      if (length(i) == 0) return(invisible())
+      i <- match(key, d$time_s)
+      if (length(i) == 0 || is.na(i)) return(invisible())
       if (input$select_mode == "loc") {
-        selected(d$time_s[i])
+        set_selected(d$time_s[i])
       } else if (input$select_mode == "area" && d$phase[i] == "ARP") {
-        selected(d$time_s[d$phase == "ARP" & d$linked_clusters == d$linked_clusters[i]])
+        set_selected(d$time_s[d$phase == "ARP" & d$linked_clusters == d$linked_clusters[i]])
       } else {
-        selected(d$time_s[d$.block == d$.block[i]])
+        set_selected(d$time_s[d$.block == d$.block[i]])
       }
     }
-    shiny::observeEvent(input$map_click, {
-      d <- ind_data()
-      cl <- input$map_click
-      dist <- (d$x - cl$x)^2 + (d$y - cl$y)^2
-      select_from(which.min(dist))
+    shiny::observeEvent(plotly::event_data("plotly_click", source = "map"), {
+      k <- selected_keys(plotly::event_data("plotly_click", source = "map"))
+      if (length(k) > 0) select_from(k[1])
     })
-    shiny::observeEvent(input$tl_click, {
-      d <- ind_data()
-      select_from(which.min(abs(d$time_s - input$tl_click$x)))
+    shiny::observeEvent(plotly::event_data("plotly_click", source = "tl"), {
+      k <- selected_keys(plotly::event_data("plotly_click", source = "tl"))
+      if (length(k) > 0) select_from(k[1])
     })
 
     output$selection <- shiny::renderText({
@@ -255,7 +298,7 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
       }
       history(c(history(), list(current())))
       current(res)
-      selected(numeric(0))
+      set_selected(numeric(0))
       shiny::updateTextInput(session, "comment", value = "")
     })
 
@@ -264,47 +307,83 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
       if (length(h) == 0) return()
       current(h[[length(h)]])
       history(h[-length(h)])
-      selected(numeric(0))
+      set_selected(numeric(0))
     })
 
     shiny::observeEvent(input$done, shiny::stopApp(current()))
     shiny::observeEvent(input$cancel, shiny::stopApp(data))
 
+    pal <- .phase_palette
+
     # Map / Mapa
-    output$map <- shiny::renderPlot({
+    output$map <- plotly::renderPlotly({
       d <- ind_data()
       s <- d[d$.sel, , drop = FALSE]
-      ggplot2::ggplot(d, ggplot2::aes(x = .data$x, y = .data$y)) +
-        ggplot2::geom_path(colour = "grey75", linewidth = 0.3) +
-        ggplot2::geom_point(data = s, size = 3.2, colour = "black") +
-        ggplot2::geom_point(ggplot2::aes(colour = .data$phase), size = 1.4) +
-        ggplot2::scale_colour_manual(values = .phase_palette, name = NULL, drop = FALSE) +
-        ggplot2::coord_equal() +
-        ggplot2::labs(x = NULL, y = NULL, title = input$id) +
-        ggplot2::theme_minimal(base_size = 12)
+      lev <- phase_levels[phase_levels %in% d$phase]
+      d$phase <- factor(d$phase, levels = lev)
+      zm <- shiny::isolate(zoom$map)
+      p <- plotly::plot_ly(source = "map", colors = unname(pal[lev]))
+      p <- plotly::add_paths(p, data = d, x = ~x, y = ~y, hoverinfo = "none",
+                             line = list(color = "#c8c8c8", width = 1), showlegend = FALSE)
+      p <- plotly::add_markers(p, data = d, x = ~x, y = ~y, key = ~time_s, color = ~phase,
+                               text = ~.label, hoverinfo = "text",
+                               marker = list(size = 6))
+      if (nrow(s) > 0) {
+        p <- plotly::add_markers(p, data = s, x = ~x, y = ~y, hoverinfo = "none",
+                                 showlegend = FALSE, inherit = FALSE,
+                                 marker = list(size = 12, color = "rgba(0,0,0,0)",
+                                               line = list(color = "black", width = 2)))
+      }
+      p <- plotly::layout(p, title = list(text = input$id, x = 0.02),
+                          dragmode = "select", font = list(size = 13),
+                          xaxis = c(list(title = ""), if (!is.null(zm$x)) list(range = zm$x)),
+                          yaxis = c(list(title = "", scaleanchor = "x"),
+                                    if (!is.null(zm$y)) list(range = zm$y)),
+                          legend = list(title = list(text = "")),
+                          uirevision = input$id, selectionrevision = sel_rev(),
+                          margin = list(t = 40))
+      p <- plotly::config(p, scrollZoom = TRUE, displaylogo = FALSE, doubleClick = "autosize",
+                          modeBarButtonsToRemove = c("toImage", "resetScale2d",
+                                                     "hoverClosestCartesian",
+                                                     "hoverCompareCartesian"))
+      plotly::event_register(plotly::event_register(plotly::event_register(
+        p, "plotly_selected"), "plotly_click"), "plotly_relayout")
     })
 
     # Timeline / Línea temporal
-    output$timeline <- shiny::renderPlot({
+    output$timeline <- plotly::renderPlotly({
       d <- ind_data()
-      dt <- c(diff(d$time_s), NA)
-      med <- stats::median(dt, na.rm = TRUE)
-      dt[is.na(dt) | dt > 3 * med] <- med
-      d$t_end <- d$time_s + dt
       s <- d[d$.sel, , drop = FALSE]
-      ggplot2::ggplot(d) +
-        ggplot2::geom_rect(ggplot2::aes(xmin = .data$time_s, xmax = .data$t_end, ymin = 0,
-                                        ymax = 1, fill = .data$phase)) +
-        ggplot2::geom_rect(data = s, ggplot2::aes(xmin = .data$time_s, xmax = .data$t_end),
-                           ymin = 1.1, ymax = 1.4, fill = "black") +
-        ggplot2::scale_fill_manual(values = .phase_palette, guide = "none") +
-        ggplot2::scale_x_continuous(
-          breaks = function(l) pretty(l, n = 8),
-          labels = function(b) format(as.POSIXct(b, origin = "1970-01-01", tz = tz), "%d %b",
-                                      tz = tz)) +
-        ggplot2::scale_y_continuous(limits = c(0, 1.4), breaks = NULL) +
-        ggplot2::labs(x = NULL, y = NULL) +
-        ggplot2::theme_minimal(base_size = 12)
+      lev <- phase_levels[phase_levels %in% d$phase]
+      d$phase <- factor(d$phase, levels = lev)
+      d$t <- d[[time.col]]
+      s$t <- s[[time.col]]
+      zt <- shiny::isolate(zoom$tl)
+      p <- plotly::plot_ly(source = "tl", colors = unname(pal[lev]))
+      p <- plotly::add_markers(p, data = d, x = ~t, y = 1, key = ~time_s, color = ~phase,
+                               text = ~.label, hoverinfo = "text",
+                               showlegend = FALSE,
+                               marker = list(symbol = "square", size = 18))
+      if (nrow(s) > 0) {
+        p <- plotly::add_markers(p, data = s, x = ~t, y = 1.75, hoverinfo = "none",
+                                 showlegend = FALSE, inherit = FALSE,
+                                 marker = list(symbol = "square", size = 8, color = "black"))
+      }
+      p <- plotly::layout(p, dragmode = "select", selectdirection = "h",
+                          font = list(size = 13),
+                          xaxis = c(list(title = "", type = "date"),
+                                    if (!is.null(zt$x)) list(range = zt$x)),
+                          yaxis = list(title = "", range = c(0.4, 2.1), fixedrange = TRUE,
+                                       showticklabels = FALSE, showgrid = FALSE,
+                                       zeroline = FALSE),
+                          uirevision = input$id, selectionrevision = sel_rev(),
+                          margin = list(t = 28, b = 30))
+      p <- plotly::config(p, scrollZoom = TRUE, displaylogo = FALSE, doubleClick = "autosize",
+                          modeBarButtonsToRemove = c("toImage", "resetScale2d", "lasso2d",
+                                                     "hoverClosestCartesian",
+                                                     "hoverCompareCartesian"))
+      plotly::event_register(plotly::event_register(plotly::event_register(
+        p, "plotly_selected"), "plotly_click"), "plotly_relayout")
     })
 
     output$phases <- shiny::renderTable({

@@ -28,10 +28,14 @@ timeline show the updated phases at once. When the window is closed with \emph{D
 corrected object is returned, with all the corrections in \code{$edits}.
 }
 \details{
-\strong{Selecting.} With \emph{Locations}, drag a rectangle on the map or a time window on
-the timeline, or click a single location. With \emph{Phase segment}, click a location to
-select the whole phase it belongs to (for example a movement). With \emph{Whole area}, click
-an ARP location to select all the locations of that area.
+\strong{Navigating.} The map and the timeline are interactive: the mouse wheel zooms in and
+out, a double click returns to the whole track, and the toolbar above each plot offers pan,
+box and lasso selection. Hovering over a location shows its time and phase.
+
+\strong{Selecting.} With \emph{Locations}, drag a box (or a lasso) on the map, or a time
+window on the timeline, or click a single location. With \emph{Phase segment}, click a
+location to select the whole phase it belongs to (for example a movement). With
+\emph{Whole area}, click an ARP location to select all the locations of that area.
 
 \strong{Correcting.} The corrections are those of \code{reclass.disperseR()}: \emph{Not ARP},
 \emph{New ARP area}, \emph{Join to area} (the selection becomes part of an existing area),
@@ -41,10 +45,11 @@ A selection made of several separate periods produces one correction per period.
 
 The corrections are stored in \code{$edits} of the returned object, so they can be saved
 (for example with \code{write.csv()}) and applied again with \code{reclass.disperseR()}.
-This function needs the package \pkg{shiny}.
+This function needs the packages \pkg{shiny} and \pkg{plotly}.
 }
 \examples{
-if (interactive() && requireNamespace("shiny", quietly = TRUE)) {
+if (interactive() && requireNamespace("shiny", quietly = TRUE) &&
+    requireNamespace("plotly", quietly = TRUE)) {
   eps <- get.epsilon(sim_states)
   arp <- get.arp(sim_states, epsilon = eps, delta.days = 2, pct.state1 = 0.2)
   mov <- class.mov(link.arp(arp, thres = 24 * 3600))
