@@ -811,7 +811,9 @@ window, in the RStudio viewer or in the web browser, with the map and the
 timeline of each individual, which can be zoomed with the mouse wheel.
 Locations, whole phases or whole areas are selected by clicking or dragging,
 and each correction is applied at once with `reclass.disperseR()`, so the map
-and the timeline show the new phases. The window returns the corrected object,
+and the timeline show the new phases. To help decide, it also shows the net
+squared displacement (NSD) on the same time axis, tables of the phases and of
+the areas, and the variogram of the selected locations. The window returns the corrected object,
 with the corrections in `$edits` (it needs the packages `shiny` and `plotly`;
 the article "Reviewing and correcting the classification" on the package
 website shows it step by step):
