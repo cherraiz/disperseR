@@ -20,7 +20,7 @@
 #'     where it was at time \code{to} are the same area.}
 #'   \item{\code{"phase"}}{The locations get the phase given in \code{value} (\code{"ARP"},
 #'     \code{"Type 0"}, \code{"Type 1"}, \code{"Type 2"}, \code{"Type 3"} or
-#'     \code{"Type 2 or Type 1"}). This only changes the label and does not update other phases;
+#'     \code{"Undetermined"}). This only changes the label and does not update other phases;
 #'     use it for cases the rules cannot produce.}
 #' }
 #' After the corrections of areas (\code{"not_arp"}, \code{"arp"} and \code{"merge"}),
@@ -261,7 +261,7 @@ reclass.disperseR <- function(data,
     edits$from[swap] <- edits$to[swap]
     edits$to[swap] <- tmp
   }
-  phases <- c("ARP", "Type 0", "Type 1", "Type 2", "Type 3", "Type 2 or Type 1")
+  phases <- c("ARP", "Type 0", "Type 1", "Type 2", "Type 3", "Undetermined")
   bad_phase <- edits$action == "phase" & !edits$value %in% phases
   if (any(bad_phase)) {
     stop("For action 'phase', 'value' must be one of: ", paste(phases, collapse = ", "), ".")

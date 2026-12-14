@@ -53,6 +53,9 @@ The movement phases follow a 0-3 hierarchy based on spatial network memory:
 \item \strong{Type 1:} Loop / Local fidelity. Origin and destination ARPs are identical.
 \item \strong{Type 2:} Network expansion. Movement from a known ARP to a newly discovered ARP.
 \item \strong{Type 3:} Internal transit. Movement between two different, previously known ARPs.
+\item \strong{Undetermined:} The track ends while the animal is moving after an ARP, so the
+destination is unknown: the movement could be a loop (Type 1), an expansion (Type 2) or,
+if the individual had already visited two or more ARPs, an internal transit (Type 3).
 }
 }
 \examples{

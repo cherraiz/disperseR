@@ -323,7 +323,7 @@ mov
 The phases recover the simulated behaviour. M01 expands its network to a second
 area (Type 2), makes a loop (Type 1) and returns to its first area (Type 3).
 F04 makes two loops from its home range, and the tracking of F05 ends during a
-movement whose destination is unknown (`"Type 2 or Type 1"`):
+movement whose destination is unknown (`"Undetermined"`):
 
 ```{r map-phases, fig.height = 6}
 draw.track(mov, colour.col = "phase", km = TRUE)
@@ -695,8 +695,11 @@ data.frame(
 # Part III. Checking and correcting the classification
 
 In practice, the arguments are chosen by trying several values and checking the
-result, and the errors that remain for some individuals or periods are
-corrected by hand. This part shows the tools for both steps:
+result. One set of values usually classifies well a dataset of well-sampled
+individuals that behave in similar ways. Individuals whose behaviour departs
+from that of the rest, or whose tracks have many gaps or short monitoring
+periods, may still be misclassified, and these can be corrected by hand. This
+part shows the tools for both steps:
 `sweep.disperseR()` to compare many values at once and find the periods that
 depend on them, and `reclass.disperseR()` and `review.disperseR()` to correct
 the classification.
@@ -755,8 +758,8 @@ str(mov$params$link.arp)
 
 ## Correcting the classification by hand
 
-No combination of arguments will be right for every individual and period.
-After calibrating, the remaining errors can be corrected by hand with
+Values that classify most individuals well may not suit those that behave
+differently or are poorly sampled. Their errors can be corrected by hand with
 `reclass.disperseR()`. Each correction applies to the locations of one
 individual between two times, and the movements are classified again, so the
 phases that depend on a corrected area are updated too.
@@ -823,7 +826,9 @@ write.csv(mov_ed$edits, "corrections.csv", row.names = FALSE)
 - Work in three steps: classify with values based on the biology of the
   species (Part I), compare several values with `sweep.disperseR()` to find the
   individuals and periods that depend on them (Parts II and III), and check and
-  correct those with `review.disperseR()` (Part III).
+  correct with `review.disperseR()` the individuals that remain misclassified,
+  usually those that behave differently from the rest or have many gaps or
+  short monitoring (Part III).
 - Express `delta.days`, `establish.days` and `thres` in terms of the biology of
   the species: how long a settlement must last to be meaningful, and how long a
   trip between nearby patches usually takes.

@@ -22,8 +22,10 @@
 * New `review.disperseR()`: interactive window (needs `shiny` and `plotly`)
   with the map and the timeline of each individual, which can be zoomed with
   the mouse wheel, to select locations, phases or areas with the mouse and
-  correct them with `reclass.disperseR()`. A website article shows how to use
-  it.
+  correct them with `reclass.disperseR()`. To help decide, it also shows the
+  net squared displacement (NSD) on the same time axis, tables of the phases
+  and of the areas (duration, presence, visits), and, on request, the variogram
+  of the selected locations. A website article shows how to use it.
 * `get.arp()`, `link.arp()` and `class.mov()` store the arguments used in
   `$params`.
 * `link.arp()` respects the corrections made with `reclass.disperseR()`, and
@@ -31,7 +33,20 @@
 * The vignette has three new sections: "Duration or presence", "Calibrating
   several arguments at once" and "Correcting the classification by hand".
 
+## Breaking changes
+
+* The phase `"Type 2 or Type 1"` is now called `"Undetermined"`. It is given
+  when the track ends while the animal is moving, so the destination is
+  unknown, and the movement could be a loop (Type 1), an expansion (Type 2) or
+  an internal transit (Type 3).
+
 ## Other changes
+
+* The vignette and the website article describe more precisely when manual
+  corrections are needed: one set of arguments usually classifies well a
+  dataset of well-sampled individuals that behave in similar ways, and the
+  tracks that may remain misclassified are those of individuals that behave
+  differently or have many gaps or short monitoring periods.
 
 * Fridolin Zimmermann and Sarah Bauduin added as authors.
 * Package website: <https://cherraiz.github.io/disperseR/>.

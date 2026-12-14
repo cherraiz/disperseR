@@ -127,7 +127,7 @@ draw.track <- function(data,
 # Default colours of the movement phases / Colores por defecto de las fases de movimiento
 .phase_palette <- c("ARP" = "#4d4d4d", "Type 0" = "#2a78d6", "Type 1" = "#eb6834",
                     "Type 2" = "#1baf7a", "Type 3" = "#e87ba4",
-                    "Type 2 or Type 1" = "#b3b3b3")
+                    "Undetermined" = "#b3b3b3")
 
 # Data element of a disperseR object, or the data.frame itself
 # Elemento data de un objeto disperseR, o el propio data.frame

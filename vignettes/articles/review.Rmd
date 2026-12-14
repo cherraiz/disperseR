@@ -10,11 +10,13 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 knitr::include_graphics("review/review.gif")
 ```
 
-No set of arguments will classify every individual and every period correctly.
-`disperseR` is designed to be used in two steps: first calibrate the arguments
-(with `sweep.disperseR()`, see the vignette), then review the result and correct
-the remaining errors by hand. `review.disperseR()` opens an interactive window
-for this second step. You select locations on the map or the timeline, choose a
+With individuals that are well sampled and behave in similar ways, one set of
+arguments, calibrated with `sweep.disperseR()` (see the vignette), usually
+classifies the whole dataset well. Some tracks may still be misclassified:
+those of individuals whose behaviour departs from that of the rest, and those
+with many gaps in the monitoring or short monitoring periods.
+`review.disperseR()` opens an interactive window to check these tracks and
+correct them by hand. You select locations on the map or the timeline, choose a
 correction, and the movements are classified again at once, so you see the
 effect of each correction on the rest of the track.
 

@@ -69,11 +69,11 @@ test_that("phase labels are forced after the reclassification and kept", {
   mov <- run_pipeline()$mov
   m2 <- reclass.disperseR(mov, action = "phase", ID = "F05",
                           from = "2024-03-14 19:00", to = "2024-03-20 06:00", value = "Type 2")
-  expect_false(any(m2$data$phase == "Type 2 or Type 1" & m2$data$ID == "F05"))
+  expect_false(any(m2$data$phase == "Undetermined" & m2$data$ID == "F05"))
   # A later correction of areas keeps the forced label / Una corrección posterior la mantiene
   m3 <- reclass.disperseR(m2, action = "not_arp", ID = "M01",
                           from = "2024-03-26 06:00", to = "2024-03-26 18:30")
-  expect_false(any(m3$data$phase == "Type 2 or Type 1" & m3$data$ID == "F05"))
+  expect_false(any(m3$data$phase == "Undetermined" & m3$data$ID == "F05"))
   expect_equal(nrow(m3$edits), 2)
   expect_identical(m3$data$phase_auto, mov$data$phase)
 })
