@@ -42,8 +42,13 @@ closed with *Cancel*).
 
 ## Details
 
-**Selecting.** With *Locations*, drag a rectangle on the map or a time
-window on the timeline, or click a single location. With *Phase
+**Navigating.** The map and the timeline are interactive: the mouse
+wheel zooms in and out, a double click returns to the whole track, and
+the toolbar above each plot offers pan, box and lasso selection.
+Hovering over a location shows its time and phase.
+
+**Selecting.** With *Locations*, drag a box (or a lasso) on the map, or
+a time window on the timeline, or click a single location. With *Phase
 segment*, click a location to select the whole phase it belongs to (for
 example a movement). With *Whole area*, click an ARP location to select
 all the locations of that area.
@@ -61,7 +66,7 @@ can be saved (for example with
 [`write.csv()`](https://rdrr.io/r/utils/write.table.html)) and applied
 again with
 [`reclass.disperseR()`](https://cherraiz.github.io/disperseR/reference/reclass.disperseR.md).
-This function needs the package shiny.
+This function needs the packages shiny and plotly.
 
 ## See also
 
@@ -71,7 +76,8 @@ This function needs the package shiny.
 ## Examples
 
 ``` r
-if (interactive() && requireNamespace("shiny", quietly = TRUE)) {
+if (interactive() && requireNamespace("shiny", quietly = TRUE) &&
+    requireNamespace("plotly", quietly = TRUE)) {
   eps <- get.epsilon(sim_states)
   arp <- get.arp(sim_states, epsilon = eps, delta.days = 2, pct.state1 = 0.2)
   mov <- class.mov(link.arp(arp, thres = 24 * 3600))

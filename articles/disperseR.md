@@ -72,9 +72,11 @@ abandons. Whether an ARP is a home range or a temporary stop depends on
 how long it lasts and on the questions of the study, which is why the
 duration criteria are arguments of the functions.
 
-This vignette has two parts. **Part I** goes through the workflow with a
-simulated data set. **Part II** shows how the main arguments change the
-classification, and why.
+This vignette has three parts. **Part I** goes through the workflow with
+a simulated data set. **Part II** shows how the main arguments change
+the classification, and why. **Part III** shows how to check the
+classification, by comparing many values of the arguments at once, and
+how to correct it by hand.
 
 ## Part I. The workflow
 
@@ -489,7 +491,7 @@ table(raw_phases$ID, raw_phases$phase)
 #>   M03 323     51      0     67                0      0
 ```
 
-## Part II. How choices change the classification
+## Part II. How the arguments change the classification
 
 The classification depends on the arguments, and the right values depend
 on the species, the sampling interval and the question. This part shows
@@ -907,9 +909,52 @@ phase_sequence(class.mov(linked, arp.links = "mcp"))[c("M01", "F04")]
 #>                                              "Type 0 > ARP > Type 1 > ARP > Type 1 > ARP > Type 1 > ARP > Type 1 > ARP > Type 1 > ARP"
 ```
 
+### Transferring to the raw fixes
+
+The matching method of
+[`transfer.disperseR()`](https://cherraiz.github.io/disperseR/reference/transfer.disperseR.md)
+matters at the transitions between phases. `"temporal"` takes the
+nearest location in time; `"forward"` and `"backward"` the nearest later
+or earlier one; `"spatial"` the nearest in space, which may be far in
+time; and `"movement"` and `"arp"` give priority to the movement or to
+the ARP phase when a fix falls between both:
+
+``` r
+
+methods <- c("temporal", "spatial", "forward", "backward", "movement", "arp")
+tr <- lapply(setNames(methods, methods), function(m)
+  transfer.disperseR(sim_tracks, mov, id.col = "ID", time.col = "timestamp",
+                     method = m, max.diff = 3600))
+data.frame(
+  agreement_with_temporal = round(sapply(tr, function(d)
+    mean(d$phase == tr$temporal$phase, na.rm = TRUE)), 3),
+  fixes_in_ARP = sapply(tr, function(d) sum(d$phase == "ARP", na.rm = TRUE)),
+  no_match_within_1h = sapply(tr, function(d) sum(is.na(d$phase))))
+#>          agreement_with_temporal fixes_in_ARP no_match_within_1h
+#> temporal                   1.000         2378                  0
+#> spatial                    1.000         2233                198
+#> forward                    0.998         2377                  1
+#> backward                   0.998         2380                  1
+#> movement                   0.998         2371                  1
+#> arp                        0.998         2386                  1
+```
+
+## Part III. Checking and correcting the classification
+
+In practice, the arguments are chosen by trying several values and
+checking the result, and the errors that remain for some individuals or
+periods are corrected by hand. This part shows the tools for both steps:
+[`sweep.disperseR()`](https://cherraiz.github.io/disperseR/reference/sweep.disperseR.md)
+to compare many values at once and find the periods that depend on them,
+and
+[`reclass.disperseR()`](https://cherraiz.github.io/disperseR/reference/reclass.disperseR.md)
+and
+[`review.disperseR()`](https://cherraiz.github.io/disperseR/reference/review.disperseR.md)
+to correct the classification.
+
 ### Calibrating several arguments at once
 
-The sections above change one argument at a time.
+Part II changes one argument at a time.
 [`sweep.disperseR()`](https://cherraiz.github.io/disperseR/reference/sweep.disperseR.md)
 runs
 [`get.arp()`](https://cherraiz.github.io/disperseR/reference/get.arp.md),
@@ -1098,13 +1143,14 @@ mov_p_ed <- reclass.disperseR(mov_p, edits = mov_ed$edits)
 The same corrections can be made with the mouse.
 [`review.disperseR()`](https://cherraiz.github.io/disperseR/reference/review.disperseR.md)
 opens a window, in the RStudio viewer or in the web browser, with the
-map and the timeline of each individual. Locations, whole phases or
-whole areas are selected by clicking or dragging, and each correction is
-applied at once with
+map and the timeline of each individual, which can be zoomed with the
+mouse wheel. Locations, whole phases or whole areas are selected by
+clicking or dragging, and each correction is applied at once with
 [`reclass.disperseR()`](https://cherraiz.github.io/disperseR/reference/reclass.disperseR.md),
 so the map and the timeline show the new phases. The window returns the
-corrected object, with the corrections in `$edits` (it needs the package
-`shiny`):
+corrected object, with the corrections in `$edits` (it needs the
+packages `shiny` and `plotly`; the article “Reviewing and correcting the
+classification” on the package website shows it step by step):
 
 ``` r
 
@@ -1112,38 +1158,15 @@ mov_ed <- review.disperseR(mov)
 write.csv(mov_ed$edits, "corrections.csv", row.names = FALSE)
 ```
 
-### Transferring to the raw fixes
+## Practical recommendations
 
-The matching method of
-[`transfer.disperseR()`](https://cherraiz.github.io/disperseR/reference/transfer.disperseR.md)
-matters at the transitions between phases. `"temporal"` takes the
-nearest location in time; `"forward"` and `"backward"` the nearest later
-or earlier one; `"spatial"` the nearest in space, which may be far in
-time; and `"movement"` and `"arp"` give priority to the movement or to
-the ARP phase when a fix falls between both:
-
-``` r
-
-methods <- c("temporal", "spatial", "forward", "backward", "movement", "arp")
-tr <- lapply(setNames(methods, methods), function(m)
-  transfer.disperseR(sim_tracks, mov, id.col = "ID", time.col = "timestamp",
-                     method = m, max.diff = 3600))
-data.frame(
-  agreement_with_temporal = round(sapply(tr, function(d)
-    mean(d$phase == tr$temporal$phase, na.rm = TRUE)), 3),
-  fixes_in_ARP = sapply(tr, function(d) sum(d$phase == "ARP", na.rm = TRUE)),
-  no_match_within_1h = sapply(tr, function(d) sum(is.na(d$phase))))
-#>          agreement_with_temporal fixes_in_ARP no_match_within_1h
-#> temporal                   1.000         2378                  0
-#> spatial                    1.000         2233                198
-#> forward                    0.998         2377                  1
-#> backward                   0.998         2380                  1
-#> movement                   0.998         2371                  1
-#> arp                        0.998         2386                  1
-```
-
-### Practical recommendations
-
+- Work in three steps: classify with values based on the biology of the
+  species (Part I), compare several values with
+  [`sweep.disperseR()`](https://cherraiz.github.io/disperseR/reference/sweep.disperseR.md)
+  to find the individuals and periods that depend on them (Parts II and
+  III), and check and correct those with
+  [`review.disperseR()`](https://cherraiz.github.io/disperseR/reference/review.disperseR.md)
+  (Part III).
 - Express `delta.days`, `establish.days` and `thres` in terms of the
   biology of the species: how long a settlement must last to be
   meaningful, and how long a trip between nearby patches usually takes.
@@ -1156,11 +1179,7 @@ data.frame(
   are fewer locations per day than in this hourly example.
 - Check the HMM states and the clusters on maps
   ([`draw.track()`](https://cherraiz.github.io/disperseR/reference/draw.track.md))
-  before classifying the movements, and compare a few values of each
-  argument with
-  [`sweep.disperseR()`](https://cherraiz.github.io/disperseR/reference/sweep.disperseR.md)
-  to see how robust the classification is and which periods deserve a
-  closer look.
+  before classifying the movements.
 
 ## References
 

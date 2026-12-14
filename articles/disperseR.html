@@ -30,6 +30,12 @@
       <ul class="navbar-nav me-auto">
 <li class="active nav-item"><a class="nav-link" href="../articles/disperseR.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="../articles/review.html">Reviewing and correcting the classification</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -156,9 +162,11 @@ Type 2 movement may end in a transient residence that the animal later
 abandons. Whether an ARP is a home range or a temporary stop depends on
 how long it lasts and on the questions of the study, which is why the
 duration criteria are arguments of the functions.</p>
-<p>This vignette has two parts. <strong>Part I</strong> goes through the
-workflow with a simulated data set. <strong>Part II</strong> shows how
-the main arguments change the classification, and why.</p>
+<p>This vignette has three parts. <strong>Part I</strong> goes through
+the workflow with a simulated data set. <strong>Part II</strong> shows
+how the main arguments change the classification, and why. <strong>Part
+III</strong> shows how to check the classification, by comparing many
+values of the arguments at once, and how to correct it by hand.</p>
 </div>
 </div>
 <div class="section level2">
@@ -500,7 +508,7 @@ a location of the <code>disperseR</code> object. <code>max.diff</code>
 </div>
 </div>
 <div class="section level2">
-<h2 id="part-ii--how-choices-change-the-classification">Part II. How choices change the classification<a class="anchor" aria-label="anchor" href="#part-ii--how-choices-change-the-classification"></a>
+<h2 id="part-ii--how-the-arguments-change-the-classification">Part II. How the arguments change the classification<a class="anchor" aria-label="anchor" href="#part-ii--how-the-arguments-change-the-classification"></a>
 </h2>
 <p>The classification depends on the arguments, and the right values
 depend on the species, the sampling interval and the question. This part
@@ -868,15 +876,53 @@ separate patches fall outside the polygon:</p>
 <span><span class="co">#&gt;                                              "Type 0 &gt; ARP &gt; Type 1 &gt; ARP &gt; Type 1 &gt; ARP &gt; Type 1 &gt; ARP &gt; Type 1 &gt; ARP &gt; Type 1 &gt; ARP"</span></span></code></pre></div>
 </div>
 <div class="section level3">
+<h3 id="transferring-to-the-raw-fixes">Transferring to the raw fixes<a class="anchor" aria-label="anchor" href="#transferring-to-the-raw-fixes"></a>
+</h3>
+<p>The matching method of <code><a href="../reference/transfer.disperseR.html">transfer.disperseR()</a></code> matters at
+the transitions between phases. <code>"temporal"</code> takes the
+nearest location in time; <code>"forward"</code> and
+<code>"backward"</code> the nearest later or earlier one;
+<code>"spatial"</code> the nearest in space, which may be far in time;
+and <code>"movement"</code> and <code>"arp"</code> give priority to the
+movement or to the ARP phase when a fix falls between both:</p>
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">methods</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"temporal"</span>, <span class="st">"spatial"</span>, <span class="st">"forward"</span>, <span class="st">"backward"</span>, <span class="st">"movement"</span>, <span class="st">"arp"</span><span class="op">)</span></span>
+<span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">methods</span>, <span class="va">methods</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/transfer.disperseR.html">transfer.disperseR</a></span><span class="op">(</span><span class="va">sim_tracks</span>, <span class="va">mov</span>, id.col <span class="op">=</span> <span class="st">"ID"</span>, time.col <span class="op">=</span> <span class="st">"timestamp"</span>,</span>
+<span>                     method <span class="op">=</span> <span class="va">m</span>, max.diff <span class="op">=</span> <span class="fl">3600</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  agreement_with_temporal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">tr</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">phase</span> <span class="op">==</span> <span class="va">tr</span><span class="op">$</span><span class="va">temporal</span><span class="op">$</span><span class="va">phase</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>  fixes_in_ARP <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">tr</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">phase</span> <span class="op">==</span> <span class="st">"ARP"</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  no_match_within_1h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">tr</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">phase</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          agreement_with_temporal fixes_in_ARP no_match_within_1h</span></span>
+<span><span class="co">#&gt; temporal                   1.000         2378                  0</span></span>
+<span><span class="co">#&gt; spatial                    1.000         2233                198</span></span>
+<span><span class="co">#&gt; forward                    0.998         2377                  1</span></span>
+<span><span class="co">#&gt; backward                   0.998         2380                  1</span></span>
+<span><span class="co">#&gt; movement                   0.998         2371                  1</span></span>
+<span><span class="co">#&gt; arp                        0.998         2386                  1</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="part-iii--checking-and-correcting-the-classification">Part III. Checking and correcting the classification<a class="anchor" aria-label="anchor" href="#part-iii--checking-and-correcting-the-classification"></a>
+</h2>
+<p>In practice, the arguments are chosen by trying several values and
+checking the result, and the errors that remain for some individuals or
+periods are corrected by hand. This part shows the tools for both steps:
+<code><a href="../reference/sweep.disperseR.html">sweep.disperseR()</a></code> to compare many values at once and find
+the periods that depend on them, and <code><a href="../reference/reclass.disperseR.html">reclass.disperseR()</a></code>
+and <code><a href="../reference/review.disperseR.html">review.disperseR()</a></code> to correct the classification.</p>
+<div class="section level3">
 <h3 id="calibrating-several-arguments-at-once">Calibrating several arguments at once<a class="anchor" aria-label="anchor" href="#calibrating-several-arguments-at-once"></a>
 </h3>
-<p>The sections above change one argument at a time.
+<p>Part II changes one argument at a time.
 <code><a href="../reference/sweep.disperseR.html">sweep.disperseR()</a></code> runs <code><a href="../reference/get.arp.html">get.arp()</a></code>,
 <code><a href="../reference/link.arp.html">link.arp()</a></code> and <code><a href="../reference/class.mov.html">class.mov()</a></code> for every
 combination of the values given in <code>grid</code>, and summarises how
 the classification changes. HMMs and <code>ctmm</code> are fitted only
 once, before, so each combination takes a fraction of a second:</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sweep.disperseR.html">sweep.disperseR</a></span><span class="op">(</span><span class="va">sim_states</span>,</span>
 <span>                      grid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>epsilon <span class="op">=</span> <span class="va">eps</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.75</span>, <span class="fl">1</span>, <span class="fl">1.5</span><span class="op">)</span>,</span>
 <span>                                  delta.days <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>,</span>
@@ -914,7 +960,7 @@ one argument. The line is the median over the values of the other
 arguments, and the band their range. Plateaus, where the counts do not
 change, indicate values for which the result does not depend on that
 argument:</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sw</span>, param <span class="op">=</span> <span class="st">"thres"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="disperseR_files/figure-html/sweep-counts-1.png" class="r-plt" alt="" width="100%"></p>
 <p>For each location, the <em>modal phase</em> is the phase it receives
@@ -924,10 +970,10 @@ proportion of combinations that give it that phase. With
 periods whose classification depends on the arguments. These periods,
 and the individuals with the lowest mean stability
 (<code>sw$individuals</code>), are the first to check on a map:</p>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sw</span>, type <span class="op">=</span> <span class="st">"stability"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="disperseR_files/figure-html/sweep-stability-1.png" class="r-plt" alt="" width="100%"></p>
-<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sw</span><span class="op">$</span><span class="va">individuals</span></span>
 <span><span class="co">#&gt;    ID mean_stability min_stability mean_stability_arp</span></span>
 <span><span class="co">#&gt; 1 F02      0.9357681     0.6111111          0.9357681</span></span>
@@ -944,7 +990,7 @@ again with them; the values of any combination are in
 <p>Each object returned by <code><a href="../reference/get.arp.html">get.arp()</a></code>,
 <code><a href="../reference/link.arp.html">link.arp()</a></code> and <code><a href="../reference/class.mov.html">class.mov()</a></code> also stores the
 arguments used, in <code>$params</code>:</p>
-<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">mov</span><span class="op">$</span><span class="va">params</span><span class="op">$</span><span class="va">link.arp</span><span class="op">)</span></span>
 <span><span class="co">#&gt; List of 3</span></span>
 <span><span class="co">#&gt;  $ thres   : num 86400</span></span>
@@ -964,7 +1010,7 @@ updated too.</p>
 M01 just before its second area was taken as part of that area (see
 “Duration or presence”). Marking it as not ARP moves the arrival to the
 evening, and the Type 2 movement becomes longer:</p>
-<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mov_ed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reclass.disperseR.html">reclass.disperseR</a></span><span class="op">(</span><span class="va">mov</span>, action <span class="op">=</span> <span class="st">"not_arp"</span>, ID <span class="op">=</span> <span class="st">"M01"</span>,</span>
 <span>                            from <span class="op">=</span> <span class="st">"2024-03-26 06:00"</span>, to <span class="op">=</span> <span class="st">"2024-03-26 18:30"</span>,</span>
 <span>                            comment <span class="op">=</span> <span class="st">"Daytime rest before arrival"</span><span class="op">)</span></span>
@@ -975,7 +1021,7 @@ evening, and the Type 2 movement becomes longer:</p>
 <p>If two areas are in fact the same area, <code>"merge"</code> joins
 them, given a time when the individual was in each one. The movements
 between them then become loops:</p>
-<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mov_ed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reclass.disperseR.html">reclass.disperseR</a></span><span class="op">(</span><span class="va">mov_ed</span>, action <span class="op">=</span> <span class="st">"merge"</span>, ID <span class="op">=</span> <span class="st">"M01"</span>,</span>
 <span>                            from <span class="op">=</span> <span class="st">"2024-03-10 12:00"</span>, to <span class="op">=</span> <span class="st">"2024-03-30 12:00"</span><span class="op">)</span></span>
 <span><span class="va">ph_ed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/phase.summary.html">phase.summary</a></span><span class="op">(</span><span class="va">mov_ed</span><span class="op">)</span></span>
@@ -995,7 +1041,7 @@ between them then become loops:</p>
 The automatic classification is kept in <code>phase_auto</code>, the
 corrected locations are marked in <code>edited</code>, and the
 corrections are stored in <code>$edits</code>:</p>
-<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mov_ed</span><span class="op">$</span><span class="va">edits</span></span>
 <span><span class="co">#&gt;    action  ID                from                  to value</span></span>
 <span><span class="co">#&gt; 1 not_arp M01 2024-03-26 06:00:00 2024-03-26 18:30:00  &lt;NA&gt;</span></span>
@@ -1012,53 +1058,33 @@ corrections are stored in <code>$edits</code>:</p>
 numbers, so the same table can be applied to another classification of
 the same data, for example after changing the arguments, or kept with
 the analysis scripts:</p>
-<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mov_p_ed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/reclass.disperseR.html">reclass.disperseR</a></span><span class="op">(</span><span class="va">mov_p</span>, edits <span class="op">=</span> <span class="va">mov_ed</span><span class="op">$</span><span class="va">edits</span><span class="op">)</span></span></code></pre></div>
 <p>The same corrections can be made with the mouse.
 <code><a href="../reference/review.disperseR.html">review.disperseR()</a></code> opens a window, in the RStudio viewer or
-in the web browser, with the map and the timeline of each individual.
-Locations, whole phases or whole areas are selected by clicking or
-dragging, and each correction is applied at once with
-<code><a href="../reference/reclass.disperseR.html">reclass.disperseR()</a></code>, so the map and the timeline show the
-new phases. The window returns the corrected object, with the
-corrections in <code>$edits</code> (it needs the package
-<code>shiny</code>):</p>
-<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
+in the web browser, with the map and the timeline of each individual,
+which can be zoomed with the mouse wheel. Locations, whole phases or
+whole areas are selected by clicking or dragging, and each correction is
+applied at once with <code><a href="../reference/reclass.disperseR.html">reclass.disperseR()</a></code>, so the map and
+the timeline show the new phases. The window returns the corrected
+object, with the corrections in <code>$edits</code> (it needs the
+packages <code>shiny</code> and <code>plotly</code>; the article
+“Reviewing and correcting the classification” on the package website
+shows it step by step):</p>
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mov_ed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/review.disperseR.html">review.disperseR</a></span><span class="op">(</span><span class="va">mov</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">mov_ed</span><span class="op">$</span><span class="va">edits</span>, <span class="st">"corrections.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 </div>
-<div class="section level3">
-<h3 id="transferring-to-the-raw-fixes">Transferring to the raw fixes<a class="anchor" aria-label="anchor" href="#transferring-to-the-raw-fixes"></a>
-</h3>
-<p>The matching method of <code><a href="../reference/transfer.disperseR.html">transfer.disperseR()</a></code> matters at
-the transitions between phases. <code>"temporal"</code> takes the
-nearest location in time; <code>"forward"</code> and
-<code>"backward"</code> the nearest later or earlier one;
-<code>"spatial"</code> the nearest in space, which may be far in time;
-and <code>"movement"</code> and <code>"arp"</code> give priority to the
-movement or to the ARP phase when a fix falls between both:</p>
-<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">methods</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"temporal"</span>, <span class="st">"spatial"</span>, <span class="st">"forward"</span>, <span class="st">"backward"</span>, <span class="st">"movement"</span>, <span class="st">"arp"</span><span class="op">)</span></span>
-<span><span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">methods</span>, <span class="va">methods</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="../reference/transfer.disperseR.html">transfer.disperseR</a></span><span class="op">(</span><span class="va">sim_tracks</span>, <span class="va">mov</span>, id.col <span class="op">=</span> <span class="st">"ID"</span>, time.col <span class="op">=</span> <span class="st">"timestamp"</span>,</span>
-<span>                     method <span class="op">=</span> <span class="va">m</span>, max.diff <span class="op">=</span> <span class="fl">3600</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  agreement_with_temporal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">tr</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">phase</span> <span class="op">==</span> <span class="va">tr</span><span class="op">$</span><span class="va">temporal</span><span class="op">$</span><span class="va">phase</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>,</span>
-<span>  fixes_in_ARP <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">tr</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">phase</span> <span class="op">==</span> <span class="st">"ARP"</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  no_match_within_1h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">tr</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">phase</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;          agreement_with_temporal fixes_in_ARP no_match_within_1h</span></span>
-<span><span class="co">#&gt; temporal                   1.000         2378                  0</span></span>
-<span><span class="co">#&gt; spatial                    1.000         2233                198</span></span>
-<span><span class="co">#&gt; forward                    0.998         2377                  1</span></span>
-<span><span class="co">#&gt; backward                   0.998         2380                  1</span></span>
-<span><span class="co">#&gt; movement                   0.998         2371                  1</span></span>
-<span><span class="co">#&gt; arp                        0.998         2386                  1</span></span></code></pre></div>
 </div>
-<div class="section level3">
-<h3 id="practical-recommendations">Practical recommendations<a class="anchor" aria-label="anchor" href="#practical-recommendations"></a>
-</h3>
+<div class="section level2">
+<h2 id="practical-recommendations">Practical recommendations<a class="anchor" aria-label="anchor" href="#practical-recommendations"></a>
+</h2>
 <ul>
+<li>Work in three steps: classify with values based on the biology of
+the species (Part I), compare several values with
+<code><a href="../reference/sweep.disperseR.html">sweep.disperseR()</a></code> to find the individuals and periods that
+depend on them (Parts II and III), and check and correct those with
+<code><a href="../reference/review.disperseR.html">review.disperseR()</a></code> (Part III).</li>
 <li>Express <code>delta.days</code>, <code>establish.days</code> and
 <code>thres</code> in terms of the biology of the species: how long a
 settlement must last to be meaningful, and how long a trip between
@@ -1074,12 +1100,8 @@ on the sampling interval. With 4-hour fixes, for example, steps are
 longer and there are fewer locations per day than in this hourly
 example.</li>
 <li>Check the HMM states and the clusters on maps
-(<code><a href="../reference/draw.track.html">draw.track()</a></code>) before classifying the movements, and
-compare a few values of each argument with
-<code><a href="../reference/sweep.disperseR.html">sweep.disperseR()</a></code> to see how robust the classification is
-and which periods deserve a closer look.</li>
+(<code><a href="../reference/draw.track.html">draw.track()</a></code>) before classifying the movements.</li>
 </ul>
-</div>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

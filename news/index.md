@@ -36,10 +36,12 @@
   `$edits`, which can be applied again to another classification.
 - New
   [`review.disperseR()`](https://cherraiz.github.io/disperseR/reference/review.disperseR.md):
-  interactive window (needs `shiny`) with the map and the timeline of
-  each individual, to select locations, phases or areas with the mouse
-  and correct them with
+  interactive window (needs `shiny` and `plotly`) with the map and the
+  timeline of each individual, which can be zoomed with the mouse wheel,
+  to select locations, phases or areas with the mouse and correct them
+  with
   [`reclass.disperseR()`](https://cherraiz.github.io/disperseR/reference/reclass.disperseR.md).
+  A website article shows how to use it.
 - [`get.arp()`](https://cherraiz.github.io/disperseR/reference/get.arp.md),
   [`link.arp()`](https://cherraiz.github.io/disperseR/reference/link.arp.md)
   and

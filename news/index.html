@@ -17,6 +17,10 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/disperseR.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/review.html">Reviewing and correcting the classification</a></li>
+  </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -42,7 +46,7 @@
 <li>The cluster summaries of <code><a href="../reference/get.arp.html">get.arp()</a></code> include the new column <code>presence_days</code>.</li>
 <li>New <code><a href="../reference/sweep.disperseR.html">sweep.disperseR()</a></code>: runs <code><a href="../reference/get.arp.html">get.arp()</a></code>, <code><a href="../reference/link.arp.html">link.arp()</a></code> and <code><a href="../reference/class.mov.html">class.mov()</a></code> over a grid of argument values and returns, for each location, its modal phase and its stability (the proportion of combinations that give that phase). Its <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method shows the number of phases against each argument and the periods whose classification depends on the arguments.</li>
 <li>New <code><a href="../reference/reclass.disperseR.html">reclass.disperseR()</a></code>: corrects the classification by hand (set locations as ARP or not ARP, merge or split areas, or force a phase) and classifies the movements again, so the phases that depend on a corrected area are updated. The automatic phase is kept in <code>phase_auto</code>, and the corrections in <code>$edits</code>, which can be applied again to another classification.</li>
-<li>New <code><a href="../reference/review.disperseR.html">review.disperseR()</a></code>: interactive window (needs <code>shiny</code>) with the map and the timeline of each individual, to select locations, phases or areas with the mouse and correct them with <code><a href="../reference/reclass.disperseR.html">reclass.disperseR()</a></code>.</li>
+<li>New <code><a href="../reference/review.disperseR.html">review.disperseR()</a></code>: interactive window (needs <code>shiny</code> and <code>plotly</code>) with the map and the timeline of each individual, which can be zoomed with the mouse wheel, to select locations, phases or areas with the mouse and correct them with <code><a href="../reference/reclass.disperseR.html">reclass.disperseR()</a></code>. A website article shows how to use it.</li>
 <li>
 <code><a href="../reference/get.arp.html">get.arp()</a></code>, <code><a href="../reference/link.arp.html">link.arp()</a></code> and <code><a href="../reference/class.mov.html">class.mov()</a></code> store the arguments used in <code>$params</code>.</li>
 <li>
