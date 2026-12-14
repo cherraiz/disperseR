@@ -32,6 +32,16 @@ corrected object is returned, with all the corrections in \code{$edits}.
 out, a double click returns to the whole track, and the toolbar above each plot offers pan,
 box and lasso selection. Hovering over a location shows its time and phase.
 
+\strong{Information to decide.} Below the timeline, the net squared displacement (NSD) from
+the first location of the individual is shown on the same time axis: a plateau
+corresponds to a stay in an area, a rise to a movement away, and a rise followed by a return
+to a loop. Coordinates are assumed to be in metres, so the NSD is in km\eqn{^2}. The tabs
+below show the phases (with their areas, duration, number of locations and displacement), the
+areas (first and last location, duration, presence as in \code{\link{get.arp}()}, number of
+visits and of locations), the corrections made, and, on request, the variogram of the selected
+locations: if the semi-variance levels off, the animal stays in an area (range residency); if
+it keeps increasing, it is moving away.
+
 \strong{Selecting.} With \emph{Locations}, drag a box (or a lasso) on the map, or a time
 window on the timeline, or click a single location. With \emph{Phase segment}, click a
 location to select the whole phase it belongs to (for example a movement). With
