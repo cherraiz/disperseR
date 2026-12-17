@@ -23,21 +23,38 @@ effect of each correction on the rest of the track.
 This article goes through the window with the simulated data of the package.
 It needs the packages `shiny` and `plotly`.
 
-## Opening the window
+## Try it
+
+This code classifies the simulated data, opens the window and, after **Done**,
+shows the corrections made:
 
 ```{r}
 library(disperseR)
 
+# Classify the simulated data
 eps <- get.epsilon(sim_states)
 arp <- get.arp(sim_states, epsilon = eps, delta.days = 2, pct.state1 = 0.2)
 mov <- class.mov(link.arp(arp, thres = 24 * 3600))
 
+# Open the window in the RStudio viewer and press Done when finished
+# (viewer = "browser" gives more room)
 mov_ed <- review.disperseR(mov)
+
+# Corrections made, and phases before and after them
+mov_ed$edits
+table(automatic = mov_ed$data$phase_auto, corrected = mov_ed$data$phase)
 ```
 
-The window opens in the RStudio viewer. Use `viewer = "window"` for a separate
-window or `viewer = "browser"` for the web browser, which give more room for
-the map. Use `ids` to review only some individuals.
+The examples below use the same data, so they can be repeated step by step:
+with M01, select a loop, merge two areas and remove a rest; with F05, turn a
+stopover into an area and look at its variogram.
+
+## Opening the window
+
+`review.disperseR(mov)` opens the window in the RStudio viewer. Use
+`viewer = "window"` for a separate window or `viewer = "browser"` for the web
+browser, which give more room for the map. Use `ids` to review only some
+individuals.
 
 ```{r, echo = FALSE, eval = TRUE, out.width = "100%", fig.alt = "Review window with the controls on the left, and the map, timeline and NSD of individual M01 coloured by phase"}
 knitr::include_graphics("review/01-overview.jpg")
