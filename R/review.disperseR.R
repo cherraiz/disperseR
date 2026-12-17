@@ -106,6 +106,18 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
     shiny::tags$style(shiny::HTML(
       paste("body {font-size: 14px;} .well {padding: 10px;} h4 {margin-top: 6px;}",
             ".tab-content td, .tab-content th {white-space: nowrap;}"))),
+    # After Done or Cancel: replace the page with a message and try to close it
+    # Tras Done o Cancel: sustituir la página por un mensaje e intentar cerrarla
+    shiny::tags$script(shiny::HTML(paste(
+      "Shiny.addCustomMessageHandler('review_closed', function(msg) {",
+      "  document.body.innerHTML = '<div style=\"margin: 60px auto; max-width: 520px;\">' +",
+      "    '<h3>Review finished</h3><p>' + msg.text + '</p>' +",
+      "    '<p>You can close this window.</p></div>';",
+      "  var s = document.createElement('style');",
+      "  s.innerHTML = '#shiny-disconnected-overlay {display: none !important;}';",
+      "  document.head.appendChild(s);",
+      "  setTimeout(function() { window.close(); }, 500);",
+      "});", sep = "\n"))),
     shiny::sidebarLayout(
       shiny::sidebarPanel(
         width = 3,
@@ -340,8 +352,16 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
       set_selected(numeric(0))
     })
 
-    shiny::observeEvent(input$done, shiny::stopApp(current()))
-    shiny::observeEvent(input$cancel, shiny::stopApp(data))
+    # Tell the page the app has stopped, so it does not look frozen
+    # Avisar a la página de que la app ha terminado, para que no parezca colgada
+    close_app <- function(value, text) {
+      session$sendCustomMessage("review_closed", list(text = text))
+      shiny::stopApp(value)
+    }
+    shiny::observeEvent(input$done, close_app(
+      current(), "The corrected object has been returned to R."))
+    shiny::observeEvent(input$cancel, close_app(
+      data, "Cancelled: the original object has been returned to R, without corrections."))
 
     pal <- .phase_palette
 

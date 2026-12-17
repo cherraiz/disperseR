@@ -157,3 +157,26 @@ test_that("the review app shows NSD, areas and the variogram of the selection", 
     expect_null(vg_res())
   }))
 })
+
+test_that("Done and Cancel tell the page that the app has stopped", {
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("plotly")
+  app <- .review_app(run_pipeline()$mov)
+  # Capture the messages sent to the page / Capturar los mensajes enviados a la página
+  msgs <- list()
+  catch <- function(type, message) msgs[[length(msgs) + 1]] <<- c(type = type, message)
+  suppressWarnings(shiny::testServer(app, {
+    session$sendCustomMessage <- catch
+    session$setInputs(id = "M01", comment = "")
+    session$setInputs(done = 1)
+  }))
+  suppressWarnings(shiny::testServer(app, {
+    session$sendCustomMessage <- catch
+    session$setInputs(id = "M01", comment = "")
+    session$setInputs(cancel = 1)
+  }))
+  expect_length(msgs, 2)
+  expect_equal(msgs[[1]]$type, "review_closed")
+  expect_match(msgs[[1]]$text, "corrected object has been returned")
+  expect_match(msgs[[2]]$text, "^Cancelled")
+})
