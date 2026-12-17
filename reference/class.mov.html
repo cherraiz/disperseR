@@ -108,6 +108,9 @@ or <code>"mcp"</code> (Minimum Convex Polygon). Default is <code>"arp"</code>.</
 <li><p><strong>Type 1:</strong> Loop / Local fidelity. Origin and destination ARPs are identical.</p></li>
 <li><p><strong>Type 2:</strong> Network expansion. Movement from a known ARP to a newly discovered ARP.</p></li>
 <li><p><strong>Type 3:</strong> Internal transit. Movement between two different, previously known ARPs.</p></li>
+<li><p><strong>Undetermined:</strong> The track ends while the animal is moving after an ARP, so the
+destination is unknown: the movement could be a loop (Type 1), an expansion (Type 2) or,
+if the individual had already visited two or more ARPs, an internal transit (Type 3).</p></li>
 </ul></div>
 
     <div class="section level2">
@@ -120,23 +123,23 @@ or <code>"mcp"</code> (Minimum Convex Polygon). Default is <code>"arp"</code>.</
 <span class="r-in"><span><span class="va">mov</span> <span class="op">&lt;-</span> <span class="fu">class.mov</span><span class="op">(</span><span class="va">linked</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">mov</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">ID</span>, <span class="va">mov</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">phase</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       ARP Type 0 Type 1 Type 2 Type 2 or Type 1 Type 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   F02 629     55      0    142                0      0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   F04 649     54    130      0                0      0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   F05 159    161      0      0              129      0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   M01 854     63     72    103                0     95</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   M03 364     55      0     74                0      0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       ARP Type 0 Type 1 Type 2 Type 3 Undetermined</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F02 629     55      0    142      0            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F04 649     54    130      0      0            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F05 159    161      0      0      0          129</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   M01 854     63     72    103     95            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   M03 364     55      0     74      0            0</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Require at least 3 days in an ARP for it to count as established</span></span></span>
 <span class="r-in"><span><span class="va">mov_est</span> <span class="op">&lt;-</span> <span class="fu">class.mov</span><span class="op">(</span><span class="va">linked</span>, establish <span class="op">=</span> <span class="cn">TRUE</span>, establish.days <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">mov_est</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">ID</span>, <span class="va">mov_est</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">phase</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       ARP Type 0 Type 1 Type 2 Type 2 or Type 1 Type 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   F02 557     55      0    214                0      0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   F04 649     54    130      0                0      0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   F05 159    161      0      0              129      0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   M01 854     63     72    103                0     95</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   M03 364     55      0     74                0      0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       ARP Type 0 Type 1 Type 2 Type 3 Undetermined</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F02 557     55      0    214      0            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F04 649     54    130      0      0            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   F05 159    161      0      0      0          129</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   M01 854     63     72    103     95            0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   M03 364     55      0     74      0            0</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

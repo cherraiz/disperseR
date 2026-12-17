@@ -53,10 +53,10 @@ class.mov(link.arp(arp, thres = 24 * 3600))
 #> F02 F04 F05 M01 M03 
 #>   4   2   1   4   2 
 #>   Locations per phase:
-#>     ARP Type 0 Type 1 Type 2 Type 2 or Type 1 Type 3
-#> F02 629     55      0    142                0      0
-#> F04 649     54    130      0                0      0
-#> F05 159    161      0      0              129      0
-#> M01 854     63     72    103                0     95
-#> M03 364     55      0     74                0      0
+#>     ARP Type 0 Type 1 Type 2 Type 3 Undetermined
+#> F02 629     55      0    142      0            0
+#> F04 649     54    130      0      0            0
+#> F05 159    161      0      0      0          129
+#> M01 854     63     72    103     95            0
+#> M03 364     55      0     74      0            0
 ```

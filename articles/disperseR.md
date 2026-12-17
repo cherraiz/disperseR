@@ -392,19 +392,19 @@ mov
 #> F02 F04 F05 M01 M03 
 #>   4   2   1   4   2 
 #>   Locations per phase:
-#>     ARP Type 0 Type 1 Type 2 Type 2 or Type 1 Type 3
-#> F02 629     55      0    142                0      0
-#> F04 649     54    130      0                0      0
-#> F05 159    161      0      0              129      0
-#> M01 854     63     72    103                0     95
-#> M03 364     55      0     74                0      0
+#>     ARP Type 0 Type 1 Type 2 Type 3 Undetermined
+#> F02 629     55      0    142      0            0
+#> F04 649     54    130      0      0            0
+#> F05 159    161      0      0      0          129
+#> M01 854     63     72    103     95            0
+#> M03 364     55      0     74      0            0
 ```
 
 The phases recover the simulated behaviour. M01 expands its network to a
 second area (Type 2), makes a loop (Type 1) and returns to its first
 area (Type 3). F04 makes two loops from its home range, and the tracking
 of F05 ends during a movement whose destination is unknown
-(`"Type 2 or Type 1"`):
+(`"Undetermined"`):
 
 ``` r
 
@@ -483,12 +483,12 @@ raw_phases <- transfer.disperseR(sim_tracks, mov, id.col = "ID",
                                  time.col = "timestamp", max.diff = 3600)
 table(raw_phases$ID, raw_phases$phase)
 #>      
-#>       ARP Type 0 Type 1 Type 2 Type 2 or Type 1 Type 3
-#>   F02 566     48      0    124                0      0
-#>   F04 580     47    119      0                0      0
-#>   F05 143    146      0      0              121      0
-#>   M01 766     55     61     93                0     80
-#>   M03 323     51      0     67                0      0
+#>       ARP Type 0 Type 1 Type 2 Type 3 Undetermined
+#>   F02 566     48      0    124      0            0
+#>   F04 580     47    119      0      0            0
+#>   F05 143    146      0      0      0          121
+#>   M01 766     55     61     93     80            0
+#>   M03 323     51      0     67      0            0
 ```
 
 ## Part II. How the arguments change the classification
@@ -618,10 +618,10 @@ rbind(three_states = n_clusters(arp),
 #> three_states   4   2   1   4   2
 #> two_states     7  15   2  15   4
 phase_sequence(class.mov(link.arp(arp2, thres = 24 * 3600)))[c("M01", "F02")]
-#>                                                                                                                                                       M01 
-#> "Type 0 > ARP > Type 1 > ARP > Type 1 > ARP > Type 1 > ARP > Type 2 > ARP > Type 1 > ARP > Type 1 > ARP > Type 1 > ARP > Type 3 > ARP > Type 2 or Type 1" 
-#>                                                                                                                                                       F02 
-#> "Type 0 > ARP > Type 2 > ARP > Type 1 > ARP > Type 1 > ARP > Type 1 > ARP > Type 1 > ARP > Type 2 > ARP > Type 1 > ARP > Type 1 > ARP > Type 2 or Type 1"
+#>                                                                                                                                                   M01 
+#> "Type 0 > ARP > Type 1 > ARP > Type 1 > ARP > Type 1 > ARP > Type 2 > ARP > Type 1 > ARP > Type 1 > ARP > Type 1 > ARP > Type 3 > ARP > Undetermined" 
+#>                                                                                                                                                   F02 
+#> "Type 0 > ARP > Type 2 > ARP > Type 1 > ARP > Type 1 > ARP > Type 1 > ARP > Type 1 > ARP > Type 2 > ARP > Type 1 > ARP > Type 1 > ARP > Undetermined"
 ```
 
 The three-state model, in contrast, keeps the movements inside the ARPs
@@ -877,11 +877,11 @@ est_seq
 #>     establish.days = 1                                         
 #> F02 "Type 0 > ARP > Type 2 > ARP > Type 2 > ARP > Type 2 > ARP"
 #> M01 "Type 0 > ARP > Type 2 > ARP > Type 1 > ARP > Type 3 > ARP"
-#> F05 "Type 0 > ARP > Type 2 or Type 1"                          
+#> F05 "Type 0 > ARP > Undetermined"                              
 #>     establish.days = 3                                         
 #> F02 "Type 0 > ARP > Type 2 > ARP > Type 2 > ARP"               
 #> M01 "Type 0 > ARP > Type 2 > ARP > Type 1 > ARP > Type 3 > ARP"
-#> F05 "Type 0 > ARP > Type 2 or Type 1"                          
+#> F05 "Type 0 > ARP > Undetermined"                              
 #>     establish.days = 9           
 #> F02 "Type 0 > ARP > Type 2"      
 #> M01 "Type 0 > ARP > Type 1 > ARP"
@@ -942,8 +942,11 @@ data.frame(
 ## Part III. Checking and correcting the classification
 
 In practice, the arguments are chosen by trying several values and
-checking the result, and the errors that remain for some individuals or
-periods are corrected by hand. This part shows the tools for both steps:
+checking the result. One set of values usually classifies well a dataset
+of well-sampled individuals that behave in similar ways. Individuals
+whose behaviour departs from that of the rest, or whose tracks have many
+gaps or short monitoring periods, may still be misclassified, and these
+can be corrected by hand. This part shows the tools for both steps:
 [`sweep.disperseR()`](https://cherraiz.github.io/disperseR/reference/sweep.disperseR.md)
 to compare many values at once and find the periods that depend on them,
 and
@@ -992,13 +995,13 @@ head(sw$runs)
 #> 4   4 178.8049          2        0.2 21600  18      5      7      5      1
 #> 5   5 238.4065          2        0.2 21600  18      5      7      5      1
 #> 6   6 357.6098          2        0.2 21600  17      5      6      5      1
-#>   Type 2 or Type 1 agreement n_warnings error
-#> 1                2 0.9115628          0  <NA>
-#> 2                1 0.9049630          0  <NA>
-#> 3                1 0.9083949          0  <NA>
-#> 4                2 0.9873284          0  <NA>
-#> 5                1 0.9809926          0  <NA>
-#> 6                1 0.9883844          0  <NA>
+#>   Undetermined agreement n_warnings error
+#> 1            2 0.9115628          0  <NA>
+#> 2            1 0.9049630          0  <NA>
+#> 3            1 0.9083949          0  <NA>
+#> 4            2 0.9873284          0  <NA>
+#> 5            1 0.9809926          0  <NA>
+#> 6            1 0.9883844          0  <NA>
 ```
 
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) shows the
@@ -1063,9 +1066,9 @@ str(mov$params$link.arp)
 
 ### Correcting the classification by hand
 
-No combination of arguments will be right for every individual and
-period. After calibrating, the remaining errors can be corrected by hand
-with
+Values that classify most individuals well may not suit those that
+behave differently or are poorly sampled. Their errors can be corrected
+by hand with
 [`reclass.disperseR()`](https://cherraiz.github.io/disperseR/reference/reclass.disperseR.md).
 Each correction applies to the locations of one individual between two
 times, and the movements are classified again, so the phases that depend
@@ -1147,10 +1150,13 @@ map and the timeline of each individual, which can be zoomed with the
 mouse wheel. Locations, whole phases or whole areas are selected by
 clicking or dragging, and each correction is applied at once with
 [`reclass.disperseR()`](https://cherraiz.github.io/disperseR/reference/reclass.disperseR.md),
-so the map and the timeline show the new phases. The window returns the
-corrected object, with the corrections in `$edits` (it needs the
-packages `shiny` and `plotly`; the article “Reviewing and correcting the
-classification” on the package website shows it step by step):
+so the map and the timeline show the new phases. To help decide, it also
+shows the net squared displacement (NSD) on the same time axis, tables
+of the phases and of the areas, and the variogram of the selected
+locations. The window returns the corrected object, with the corrections
+in `$edits` (it needs the packages `shiny` and `plotly`; the article
+“Reviewing and correcting the classification” on the package website
+shows it step by step):
 
 ``` r
 
@@ -1164,9 +1170,11 @@ write.csv(mov_ed$edits, "corrections.csv", row.names = FALSE)
   species (Part I), compare several values with
   [`sweep.disperseR()`](https://cherraiz.github.io/disperseR/reference/sweep.disperseR.md)
   to find the individuals and periods that depend on them (Parts II and
-  III), and check and correct those with
+  III), and check and correct with
   [`review.disperseR()`](https://cherraiz.github.io/disperseR/reference/review.disperseR.md)
-  (Part III).
+  the individuals that remain misclassified, usually those that behave
+  differently from the rest or have many gaps or short monitoring (Part
+  III).
 - Express `delta.days`, `establish.days` and `thres` in terms of the
   biology of the species: how long a settlement must last to be
   meaningful, and how long a trip between nearby patches usually takes.

@@ -89,8 +89,8 @@
 <td>Internal transit: the animal moves to a different ARP that it had already visited.</td>
 </tr>
 <tr>
-<td><strong>Type 2 or Type 1</strong></td>
-<td>The track ends while the animal is moving, so the movement cannot be classified.</td>
+<td><strong>Undetermined</strong></td>
+<td>The track ends while the animal is moving, so its destination is unknown: it could be a loop (Type 1), an expansion (Type 2) or a transit (Type 3).</td>
 </tr>
 </tbody>
 </table>
@@ -185,12 +185,12 @@
 <span><span class="co">#&gt; F02 F04 F05 M01 M03</span></span>
 <span><span class="co">#&gt;   4   2   1   4   2</span></span>
 <span><span class="co">#&gt;   Locations per phase:</span></span>
-<span><span class="co">#&gt;     ARP Type 0 Type 1 Type 2 Type 2 or Type 1 Type 3</span></span>
-<span><span class="co">#&gt; F02 629     55      0    142                0      0</span></span>
-<span><span class="co">#&gt; F04 649     54    130      0                0      0</span></span>
-<span><span class="co">#&gt; F05 159    161      0      0              129      0</span></span>
-<span><span class="co">#&gt; M01 854     63     72    103                0     95</span></span>
-<span><span class="co">#&gt; M03 364     55      0     74                0      0</span></span>
+<span><span class="co">#&gt;     ARP Type 0 Type 1 Type 2 Type 3 Undetermined</span></span>
+<span><span class="co">#&gt; F02 629     55      0    142      0            0</span></span>
+<span><span class="co">#&gt; F04 649     54    130      0      0            0</span></span>
+<span><span class="co">#&gt; F05 159    161      0      0      0          129</span></span>
+<span><span class="co">#&gt; M01 854     63     72    103     95            0</span></span>
+<span><span class="co">#&gt; M03 364     55      0     74      0            0</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/draw.track.html">draw.track</a></span><span class="op">(</span><span class="va">mov</span>, colour.col <span class="op">=</span> <span class="st">"phase"</span>, ids <span class="op">=</span> <span class="st">"M01"</span>, colour.path <span class="op">=</span> <span class="cn">TRUE</span>, km <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-track.png" alt="Track of individual M01 coloured by movement phase" width="70%"></p>

@@ -86,6 +86,11 @@ memory:
 - **Type 3:** Internal transit. Movement between two different,
   previously known ARPs.
 
+- **Undetermined:** The track ends while the animal is moving after an
+  ARP, so the destination is unknown: the movement could be a loop (Type
+  1), an expansion (Type 2) or, if the individual had already visited
+  two or more ARPs, an internal transit (Type 3).
+
 ## Examples
 
 ``` r
@@ -97,21 +102,21 @@ linked <- link.arp(arp, thres = 24 * 3600)
 mov <- class.mov(linked)
 table(mov$data$ID, mov$data$phase)
 #>      
-#>       ARP Type 0 Type 1 Type 2 Type 2 or Type 1 Type 3
-#>   F02 629     55      0    142                0      0
-#>   F04 649     54    130      0                0      0
-#>   F05 159    161      0      0              129      0
-#>   M01 854     63     72    103                0     95
-#>   M03 364     55      0     74                0      0
+#>       ARP Type 0 Type 1 Type 2 Type 3 Undetermined
+#>   F02 629     55      0    142      0            0
+#>   F04 649     54    130      0      0            0
+#>   F05 159    161      0      0      0          129
+#>   M01 854     63     72    103     95            0
+#>   M03 364     55      0     74      0            0
 
 # Require at least 3 days in an ARP for it to count as established
 mov_est <- class.mov(linked, establish = TRUE, establish.days = 3)
 table(mov_est$data$ID, mov_est$data$phase)
 #>      
-#>       ARP Type 0 Type 1 Type 2 Type 2 or Type 1 Type 3
-#>   F02 557     55      0    214                0      0
-#>   F04 649     54    130      0                0      0
-#>   F05 159    161      0      0              129      0
-#>   M01 854     63     72    103                0     95
-#>   M03 364     55      0     74                0      0
+#>       ARP Type 0 Type 1 Type 2 Type 3 Undetermined
+#>   F02 557     55      0    214      0            0
+#>   F04 649     54    130      0      0            0
+#>   F05 159    161      0      0      0          129
+#>   M01 854     63     72    103     95            0
+#>   M03 364     55      0     74      0            0
 ```

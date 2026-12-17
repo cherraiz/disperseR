@@ -41,7 +41,10 @@
   to select locations, phases or areas with the mouse and correct them
   with
   [`reclass.disperseR()`](https://cherraiz.github.io/disperseR/reference/reclass.disperseR.md).
-  A website article shows how to use it.
+  To help decide, it also shows the net squared displacement (NSD) on
+  the same time axis, tables of the phases and of the areas (duration,
+  presence, visits), and, on request, the variogram of the selected
+  locations. A website article shows how to use it.
 - [`get.arp()`](https://cherraiz.github.io/disperseR/reference/get.arp.md),
   [`link.arp()`](https://cherraiz.github.io/disperseR/reference/link.arp.md)
   and
@@ -57,9 +60,24 @@
   “Calibrating several arguments at once” and “Correcting the
   classification by hand”.
 
+### Breaking changes
+
+- The phase `"Type 2 or Type 1"` is now called `"Undetermined"`. It is
+  given when the track ends while the animal is moving, so the
+  destination is unknown, and the movement could be a loop (Type 1), an
+  expansion (Type 2) or an internal transit (Type 3).
+
 ### Other changes
 
+- The vignette and the website article describe more precisely when
+  manual corrections are needed: one set of arguments usually classifies
+  well a dataset of well-sampled individuals that behave in similar
+  ways, and the tracks that may remain misclassified are those of
+  individuals that behave differently or have many gaps or short
+  monitoring periods.
+
 - Fridolin Zimmermann and Sarah Bauduin added as authors.
+
 - Package website: <https://cherraiz.github.io/disperseR/>.
 
 ## disperseR 0.1.0

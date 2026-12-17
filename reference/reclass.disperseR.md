@@ -72,7 +72,7 @@ Each correction applies to the locations of one individual between
 - `"phase"`:
 
   The locations get the phase given in `value` (`"ARP"`, `"Type 0"`,
-  `"Type 1"`, `"Type 2"`, `"Type 3"` or `"Type 2 or Type 1"`). This only
+  `"Type 1"`, `"Type 2"`, `"Type 3"` or `"Undetermined"`). This only
   changes the label and does not update other phases; use it for cases
   the rules cannot produce.
 

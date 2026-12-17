@@ -95,10 +95,10 @@ out <- transfer.disperseR(sim_tracks, mov, id.col = "ID",
 #> Data transferred for 5 individuals
 table(out$ID, out$phase)
 #>      
-#>       ARP Type 0 Type 1 Type 2 Type 2 or Type 1 Type 3
-#>   F02 566     48      0    124                0      0
-#>   F04 580     47    119      0                0      0
-#>   F05 143    146      0      0              121      0
-#>   M01 766     55     61     93                0     80
-#>   M03 323     51      0     67                0      0
+#>       ARP Type 0 Type 1 Type 2 Type 3 Undetermined
+#>   F02 566     48      0    124      0            0
+#>   F04 580     47    119      0      0            0
+#>   F05 143    146      0      0      0          121
+#>   M01 766     55     61     93     80            0
+#>   M03 323     51      0     67      0            0
 ```
