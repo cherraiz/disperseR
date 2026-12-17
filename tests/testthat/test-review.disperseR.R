@@ -78,6 +78,11 @@ test_that("the review app selects, corrects and undoes", {
     session$setInputs(`plotly_relayout-tl` =
                         '{"xaxis.range[0]":"2024-03-20","xaxis.range[1]":"2024-03-30"}')
     expect_equal(zoom$tl$x, c("2024-03-20", "2024-03-30"))
+    # The zoom of the NSD axis is kept too / También se mantiene el zoom del eje del NSD
+    session$setInputs(`plotly_relayout-tl` =
+                        paste0('{"xaxis.range[0]":"2024-03-20","xaxis.range[1]":"2024-03-30",',
+                               '"yaxis2.range[0]":500,"yaxis2.range[1]":1700}'))
+    expect_equal(zoom$tl$y2, c(500, 1700))
     session$setInputs(`plotly_relayout-tl` = '{"xaxis.autorange":true}')
     expect_null(zoom$tl)
     session$setInputs(`plotly_relayout-tl` =
@@ -96,4 +101,59 @@ test_that("review.disperseR() checks its arguments", {
   old <- mov
   old$params <- NULL
   expect_error(.review_app(old), "0.2.0")
+})
+
+test_that("the area summary counts duration, presence and visits", {
+  # Area a visited twice, with a movement in between
+  # Área a visitada dos veces, con un movimiento entre medias
+  d <- data.frame(time_s = (0:7) * 3600,
+                  phase = c("ARP", "ARP", "Type 1", "Type 1", "ARP", "ARP", "ARP", "Type 2"),
+                  linked_clusters = c("a", "a", NA, NA, "a", "a", "b", NA))
+  d$time <- as.POSIXct(d$time_s, origin = "1970-01-01", tz = "UTC")
+  a <- .area_summary(d, "time")
+  expect_equal(a$area, c("a", "b"))
+  expect_equal(a$duration_days, c(5, 0) / 24)
+  expect_equal(a$presence_days, c(2, 0) / 24)
+  expect_equal(a$visits, c(2L, 1L))
+  expect_equal(a$n_locations, c(4L, 1L))
+  expect_equal(nrow(.area_summary(d[d$phase != "ARP", ], "time")), 0)
+})
+
+test_that("the variogram levels off for a stay and increases for a movement", {
+  set.seed(1)
+  t <- (0:499) * 3600
+  # Stay: independent locations around a centre / Estancia: localizaciones en torno a un centro
+  stay <- .svf(t, rnorm(500, 0, 500), rnorm(500, 0, 500))
+  expect_true(all(stay$n_pairs > 0))
+  expect_lt(max(stay$lag_days), (499 / 24) / 2 + 1e-8)
+  expect_equal(mean(stay$svf_km2), 0.25, tolerance = 0.1)
+  # Movement: steady travel / Movimiento: desplazamiento constante
+  move <- .svf(t, t / 3600 * 100, rep(0, 500))
+  expect_true(all(diff(move$svf_km2) > 0))
+  expect_equal(nrow(.svf(c(0, 0), c(0, 1), c(0, 1))), 0)
+})
+
+test_that("the review app shows NSD, areas and the variogram of the selection", {
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("plotly")
+  mov <- run_pipeline()$mov
+  app <- .review_app(mov)
+  suppressWarnings(shiny::testServer(app, {
+    session$setInputs(id = "M01", select_mode = "loc")
+    d <- ind_data()
+    expect_equal(d$.nsd[1], 0)
+    expect_equal(d$.nsd, ((d$x - d$x[1])^2 + (d$y - d$y[1])^2) / 1e6)
+    expect_match(output$areas_table, "arp_1")
+    expect_match(output$phases, "Displacement")
+    # Without a selection, the variogram asks for one / Sin selección, el variograma la pide
+    session$setInputs(vg_go = 1)
+    expect_match(vg_res()$msg, "at least 10")
+    set_selected(d$time_s[d$phase == "ARP" & d$linked_clusters == "arp_2"])
+    session$setInputs(vg_go = 2)
+    expect_gt(nrow(vg_res()$vg), 0)
+    expect_match(output$vg_info, "Variogram of")
+    # Changing individual clears it / Cambiar de individuo lo borra
+    session$setInputs(id = "F02")
+    expect_null(vg_res())
+  }))
 })

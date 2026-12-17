@@ -9,7 +9,7 @@ test_that("class.mov recovers the simulated movement sequence", {
   expect_equal(phase_sequence(mov, "F04"),
                c("Type 0", "ARP", "Type 1", "ARP", "Type 1", "ARP"))
   # Tracking ends while F05 is moving / El seguimiento de F05 termina en movimiento
-  expect_equal(phase_sequence(mov, "F05"), c("Type 0", "ARP", "Type 2 or Type 1"))
+  expect_equal(phase_sequence(mov, "F05"), c("Type 0", "ARP", "Undetermined"))
 })
 
 test_that("stopovers inside movements are not classified as ARPs", {
@@ -30,7 +30,7 @@ test_that("establish and mcp options run and keep all rows", {
   # The 2.5-day stopover of F02 is not established / La parada de 2,5 días de F02 no se establece
   expect_equal(phase_sequence(est, "F02"),
                c("Type 0", "ARP", "Type 2", "ARP", "Type 2", "ARP"))
-  expect_true(all(est$data$phase %in% c("ARP", paste("Type", 0:3), "Type 2 or Type 1")))
+  expect_true(all(est$data$phase %in% c("ARP", paste("Type", 0:3), "Undetermined")))
   mcp <- class.mov(linked, arp.links = "mcp")
   expect_equal(nrow(mcp$data), nrow(sim_states))
 })
@@ -73,7 +73,7 @@ test_that("single-point ARP blocks (duration 0) are handled", {
 
   plain <- class.mov(obj)
   expect_equal(rle(plain$data$phase)$values,
-               c("Type 0", "ARP", "Type 2", "ARP", "Type 2 or Type 1"))
+               c("Type 0", "ARP", "Type 2", "ARP", "Undetermined"))
 
   # The 1-point ARP never establishes; B (1.25 days) does with establish.days = 1
   est <- class.mov(obj, establish = TRUE, establish.days = 1)

@@ -53,7 +53,7 @@ splits it.}
 where it was at time \code{to} are the same area.}
 \item{\code{"phase"}}{The locations get the phase given in \code{value} (\code{"ARP"},
 \code{"Type 0"}, \code{"Type 1"}, \code{"Type 2"}, \code{"Type 3"} or
-\code{"Type 2 or Type 1"}). This only changes the label and does not update other phases;
+\code{"Undetermined"}). This only changes the label and does not update other phases;
 use it for cases the rules cannot produce.}
 }
 After the corrections of areas (\code{"not_arp"}, \code{"arp"} and \code{"merge"}),

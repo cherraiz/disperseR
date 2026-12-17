@@ -12,6 +12,16 @@
 #' out, a double click returns to the whole track, and the toolbar above each plot offers pan,
 #' box and lasso selection. Hovering over a location shows its time and phase.
 #'
+#' \strong{Information to decide.} Below the timeline, the net squared displacement (NSD) from
+#' the first location of the individual is shown on the same time axis: a plateau
+#' corresponds to a stay in an area, a rise to a movement away, and a rise followed by a return
+#' to a loop. Coordinates are assumed to be in metres, so the NSD is in km\eqn{^2}. The tabs
+#' below show the phases (with their areas, duration, number of locations and displacement), the
+#' areas (first and last location, duration, presence as in \code{\link{get.arp}()}, number of
+#' visits and of locations), the corrections made, and, on request, the variogram of the selected
+#' locations: if the semi-variance levels off, the animal stays in an area (range residency); if
+#' it keeps increasing, it is moving away.
+#'
 #' \strong{Selecting.} With \emph{Locations}, drag a box (or a lasso) on the map, or a time
 #' window on the timeline, or click a single location. With \emph{Phase segment}, click a
 #' location to select the whole phase it belongs to (for example a movement). With
@@ -90,11 +100,12 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
   tz <- attr(d0[[time.col]], "tzone")
   tz <- if (is.null(tz) || tz[1] == "") "" else tz[1]
   fmt <- function(t) format(t, "%Y-%m-%d %H:%M:%S", tz = tz)
-  phase_levels <- c("ARP", "Type 0", "Type 1", "Type 2", "Type 3", "Type 2 or Type 1")
+  phase_levels <- c("ARP", "Type 0", "Type 1", "Type 2", "Type 3", "Undetermined")
 
   ui <- shiny::fluidPage(
     shiny::tags$style(shiny::HTML(
-      "body {font-size: 14px;} .well {padding: 10px;} h4 {margin-top: 6px;}")),
+      paste("body {font-size: 14px;} .well {padding: 10px;} h4 {margin-top: 6px;}",
+            ".tab-content td, .tab-content th {white-space: nowrap;}"))),
     shiny::sidebarLayout(
       shiny::sidebarPanel(
         width = 3,
@@ -133,11 +144,21 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
         width = 9,
         shiny::helpText("Mouse wheel: zoom. Double click: whole track. ",
                         "Drag: select. Hover: time and phase."),
-        plotly::plotlyOutput("map", height = "440px"),
-        plotly::plotlyOutput("timeline", height = "150px"),
-        shiny::fluidRow(
-          shiny::column(5, shiny::h4("Phases"), shiny::tableOutput("phases")),
-          shiny::column(7, shiny::h4("Corrections"), shiny::tableOutput("edits"))
+        plotly::plotlyOutput("map", height = "420px"),
+        plotly::plotlyOutput("timeline", height = "300px"),
+        shiny::tabsetPanel(
+          shiny::tabPanel("Phases", shiny::tableOutput("phases")),
+          shiny::tabPanel("Areas", shiny::tableOutput("areas_table")),
+          shiny::tabPanel(
+            "Variogram",
+            shiny::helpText("Semi-variance of the selected locations against the time lag. ",
+                            "If it levels off, the animal stays in an area (range residency); ",
+                            "if it keeps increasing, the animal is moving away. ",
+                            "Use a continuous period of several days."),
+            shiny::actionButton("vg_go", "Variogram of the selection", class = "btn-sm"),
+            shiny::textOutput("vg_info"),
+            plotly::plotlyOutput("variogram", height = "260px")),
+          shiny::tabPanel("Corrections", shiny::tableOutput("edits"))
         )
       )
     )
@@ -164,6 +185,9 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
       d$.block <- cumsum(c(TRUE, blk[-1] != blk[-length(blk)]))
       d$.sel <- d$time_s %in% selected()
       d$.label <- paste0(format(d[[time.col]], "%d %b %H:%M", tz = tz), "<br>", d$phase)
+      # Net squared displacement from the first location, in km2 (coordinates in metres)
+      # Desplazamiento cuadrático neto desde la primera localización, en km2 (coordenadas en m)
+      d$.nsd <- if (nrow(d) > 0) ((d$x - d$x[1])^2 + (d$y - d$y[1])^2) / 1e6 else numeric(0)
       d
     })
 
@@ -201,6 +225,10 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
       if ("y" %in% axes && !is.null(r[["yaxis.range[0]"]])) {
         out$y <- c(r[["yaxis.range[0]"]], r[["yaxis.range[1]"]])
       }
+      # NSD axis of the timeline / Eje del NSD de la línea temporal
+      if ("y2" %in% axes && !is.null(r[["yaxis2.range[0]"]])) {
+        out$y2 <- c(r[["yaxis2.range[0]"]], r[["yaxis2.range[1]"]])
+      }
       out
     }
     shiny::observeEvent(plotly::event_data("plotly_relayout", source = "map"), {
@@ -208,14 +236,16 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
       if (!identical(z, "keep")) zoom$map <- z
     })
     shiny::observeEvent(plotly::event_data("plotly_relayout", source = "tl"), {
-      z <- read_zoom(plotly::event_data("plotly_relayout", source = "tl"), "x")
+      z <- read_zoom(plotly::event_data("plotly_relayout", source = "tl"), c("x", "y2"))
       if (!identical(z, "keep")) zoom$tl <- z
     })
     
+    vg_res <- shiny::reactiveVal(NULL)
     shiny::observeEvent(input$id, {
       zoom$map <- NULL
       zoom$tl <- NULL
       set_selected(numeric(0))
+      vg_res(NULL)
     })
     shiny::observeEvent(input$clear, set_selected(numeric(0)))
 
@@ -350,7 +380,7 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
         p, "plotly_selected"), "plotly_click"), "plotly_relayout")
     })
 
-    # Timeline / Línea temporal
+    # Timeline and NSD, sharing the time axis / Línea temporal y NSD, con el mismo eje temporal
     output$timeline <- plotly::renderPlotly({
       d <- ind_data()
       s <- d[d$.sel, , drop = FALSE]
@@ -358,17 +388,33 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
       d$phase <- factor(d$phase, levels = lev)
       d$t <- d[[time.col]]
       s$t <- s[[time.col]]
+      d$.label_nsd <- paste0(d$.label, "<br>NSD: ", signif(d$.nsd, 3), " km\u00b2")
       zt <- shiny::isolate(zoom$tl)
-      p <- plotly::plot_ly(source = "tl", colors = unname(pal[lev]))
-      p <- plotly::add_markers(p, data = d, x = ~t, y = 1, key = ~time_s, color = ~phase,
-                               text = ~.label, hoverinfo = "text",
-                               showlegend = FALSE,
-                               marker = list(symbol = "square", size = 18))
+      # Phases as a strip / Fases como una banda
+      p1 <- plotly::plot_ly(source = "tl", colors = unname(pal[lev]))
+      p1 <- plotly::add_markers(p1, data = d, x = ~t, y = 1, key = ~time_s, color = ~phase,
+                                text = ~.label, hoverinfo = "text",
+                                showlegend = FALSE,
+                                marker = list(symbol = "square", size = 18))
       if (nrow(s) > 0) {
-        p <- plotly::add_markers(p, data = s, x = ~t, y = 1.75, hoverinfo = "none",
-                                 showlegend = FALSE, inherit = FALSE,
-                                 marker = list(symbol = "square", size = 8, color = "black"))
+        p1 <- plotly::add_markers(p1, data = s, x = ~t, y = 1.75, hoverinfo = "none",
+                                  showlegend = FALSE, inherit = FALSE,
+                                  marker = list(symbol = "square", size = 8, color = "black"))
       }
+      # Net squared displacement / Desplazamiento cuadrático neto
+      p2 <- plotly::plot_ly(source = "tl", colors = unname(pal[lev]))
+      p2 <- plotly::add_lines(p2, data = d, x = ~t, y = ~.nsd, hoverinfo = "none",
+                              line = list(color = "#c8c8c8", width = 1), showlegend = FALSE)
+      p2 <- plotly::add_markers(p2, data = d, x = ~t, y = ~.nsd, key = ~time_s,
+                                color = ~phase, text = ~.label_nsd, hoverinfo = "text",
+                                showlegend = FALSE, marker = list(size = 5))
+      if (nrow(s) > 0) {
+        p2 <- plotly::add_markers(p2, data = s, x = ~t, y = ~.nsd, hoverinfo = "none",
+                                  showlegend = FALSE, inherit = FALSE,
+                                  marker = list(size = 9, color = "rgba(0,0,0,0)",
+                                                line = list(color = "black", width = 1.5)))
+      }
+      p <- plotly::subplot(p1, p2, nrows = 2, heights = c(0.3, 0.7), shareX = TRUE)
       p <- plotly::layout(p, dragmode = "select", selectdirection = "h",
                           font = list(size = 13),
                           xaxis = c(list(title = "", type = "date"),
@@ -376,6 +422,8 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
                           yaxis = list(title = "", range = c(0.4, 2.1), fixedrange = TRUE,
                                        showticklabels = FALSE, showgrid = FALSE,
                                        zeroline = FALSE),
+                          yaxis2 = c(list(title = "NSD (km\u00b2)", rangemode = "tozero"),
+                                     if (!is.null(zt$y2)) list(range = zt$y2)),
                           uirevision = input$id, selectionrevision = sel_rev(),
                           margin = list(t = 28, b = 30))
       p <- plotly::config(p, scrollZoom = TRUE, displaylogo = FALSE, doubleClick = "autosize",
@@ -389,10 +437,68 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
     output$phases <- shiny::renderTable({
       ph <- phase.summary(current())
       ph <- ph[as.character(ph[[id.col]]) == input$id, , drop = FALSE]
-      data.frame(Phase = ph$phase,
+      areas_txt <- ifelse(ph$phase == "ARP", ph$arp,
+                          paste(ifelse(is.na(ph$from), "start", ph$from), "->",
+                                ifelse(is.na(ph$to), "end", ph$to)))
+      data.frame(Phase = ph$phase, Areas = areas_txt,
                  Start = format(ph$start, "%d %b %H:%M", tz = tz),
                  End = format(ph$end, "%d %b %H:%M", tz = tz),
-                 Days = round(ph$duration_days, 1))
+                 Days = round(ph$duration_days, 1),
+                 Locations = as.integer(ph$n_locations),
+                 `Displacement (km)` = round(ph$displacement_km, 1),
+                 check.names = FALSE)
+    }, digits = 1)
+
+    output$areas_table <- shiny::renderTable({
+      a <- .area_summary(ind_data(), time.col)
+      if (nrow(a) == 0) return(data.frame(Areas = "No ARP areas."))
+      data.frame(Area = a$area,
+                 First = format(a$first, "%d %b %H:%M", tz = tz),
+                 Last = format(a$last, "%d %b %H:%M", tz = tz),
+                 `Duration (days)` = round(a$duration_days, 1),
+                 `Presence (days)` = round(a$presence_days, 1),
+                 Visits = a$visits, Locations = a$n_locations,
+                 check.names = FALSE)
+    }, digits = 1)
+
+    # Variogram of the selection / Variograma de la selección
+    shiny::observeEvent(input$vg_go, {
+      d <- ind_data()
+      s <- d[d$.sel, , drop = FALSE]
+      if (nrow(s) < 10) {
+        vg_res(list(msg = "Select at least 10 locations first."))
+        return()
+      }
+      vg <- .svf(s$time_s, s$x, s$y)
+      if (nrow(vg) == 0) {
+        vg_res(list(msg = "The selection is too short for a variogram."))
+        return()
+      }
+      vg_res(list(vg = vg,
+                  msg = paste0("Variogram of ", nrow(s), " locations, ",
+                               format(min(s[[time.col]]), "%d %b %H:%M", tz = tz), " to ",
+                               format(max(s[[time.col]]), "%d %b %H:%M", tz = tz), ".")))
+    })
+
+    output$vg_info <- shiny::renderText({
+      r <- vg_res()
+      if (is.null(r)) "" else r$msg
+    })
+
+    output$variogram <- plotly::renderPlotly({
+      r <- vg_res()
+      shiny::req(r, r$vg, nrow(r$vg) > 0)
+      p <- plotly::plot_ly(r$vg, x = ~lag_days, y = ~svf_km2, type = "scatter",
+                           mode = "lines+markers", hoverinfo = "text",
+                           text = ~paste0("Lag: ", signif(lag_days, 3), " days<br>",
+                                          "Semi-variance: ", signif(svf_km2, 3), " km\u00b2<br>",
+                                          "Pairs: ", n_pairs),
+                           line = list(color = "#4d4d4d"), marker = list(color = "#4d4d4d"))
+      p <- plotly::layout(p, font = list(size = 13),
+                          xaxis = list(title = "Time lag (days)", rangemode = "tozero"),
+                          yaxis = list(title = "Semi-variance (km\u00b2)", rangemode = "tozero"),
+                          margin = list(t = 20))
+      plotly::config(p, displaylogo = FALSE, modeBarButtonsToRemove = list("toImage"))
     })
 
     output$edits <- shiny::renderTable({
@@ -422,4 +528,86 @@ review.disperseR <- function(data, ids = NULL, viewer = "pane") {
                from = d[[time.col]][min(r)], to = d[[time.col]][max(r)],
                value = value, comment = comment, stringsAsFactors = FALSE)
   }))
+}
+
+
+# Summary of the ARP areas of one individual (locations in time order)
+# Resumen de las áreas ARP de un individuo (localizaciones en orden temporal)
+.area_summary <- function(d, time.col) {
+  empty <- data.frame(area = character(0), first = as.POSIXct(character(0)),
+                      last = as.POSIXct(character(0)), duration_days = numeric(0),
+                      presence_days = numeric(0), visits = integer(0),
+                      n_locations = integer(0))
+  if (nrow(d) == 0) return(empty)
+  d <- d[order(d$time_s), , drop = FALSE]
+  in_arp <- d$phase == "ARP" & !is.na(d$linked_clusters)
+  if (!any(in_arp)) return(empty)
+  area <- ifelse(in_arp, d$linked_clusters, NA_character_)
+  # Time to the next location, counted when both are in the same area
+  # Tiempo hasta la siguiente localización, contado si ambas están en la misma área
+  dt_next <- c(diff(d$time_s), 0)
+  same_next <- c(area[-1] == area[-length(area)], FALSE)
+  same_next[is.na(same_next)] <- FALSE
+  # A visit is a run of consecutive locations in the same area
+  # Una visita es una racha de localizaciones consecutivas en la misma área
+  visit <- cumsum(c(TRUE, !same_next[-length(same_next)]))
+  out <- lapply(split(seq_len(nrow(d))[in_arp], area[in_arp]), function(i) {
+    data.frame(area = area[i[1]],
+               first = d[[time.col]][min(i)], last = d[[time.col]][max(i)],
+               duration_days = (d$time_s[max(i)] - d$time_s[min(i)]) / 86400,
+               presence_days = sum(dt_next[i][same_next[i]]) / 86400,
+               visits = length(unique(visit[i])),
+               n_locations = length(i))
+  })
+  out <- do.call(rbind, out)
+  out <- out[order(out$first), , drop = FALSE]
+  rownames(out) <- NULL
+  out
+}
+
+
+# Empirical semi-variance function (variogram) of a set of locations, with lags binned
+# by the sampling interval, up to half of the period covered
+# Semivarianza empírica (variograma) de un conjunto de localizaciones, con los intervalos
+# agrupados según el intervalo de muestreo, hasta la mitad del periodo cubierto
+.svf <- function(t, x, y, max_points = 5000) {
+  o <- order(t)
+  t <- t[o]
+  x <- x[o]
+  y <- y[o]
+  n <- length(t)
+  if (n > max_points) {
+    keep <- unique(round(seq(1, n, length.out = max_points)))
+    t <- t[keep]
+    x <- x[keep]
+    y <- y[keep]
+    n <- length(t)
+  }
+  max_lag <- (t[n] - t[1]) / 2
+  dt <- diff(t)
+  width <- max(stats::median(dt[dt > 0]), max_lag / 100)
+  n_bins <- floor(max_lag / width + 0.5)
+  if (!is.finite(n_bins) || n_bins < 1) {
+    return(data.frame(lag_days = numeric(0), svf_km2 = numeric(0), n_pairs = integer(0)))
+  }
+  sums <- numeric(n_bins)
+  counts <- numeric(n_bins)
+  for (k in seq_len(n - 1)) {
+    i <- seq_len(n - k)
+    lag <- t[i + k] - t[i]
+    if (min(lag) > max_lag) break
+    bin <- floor(lag / width + 0.5)
+    ok <- bin >= 1 & bin <= n_bins
+    if (!any(ok)) next
+    # Per coordinate axis, as in ctmm::variogram() / Por eje de coordenadas, como en ctmm
+    sv <- 0.25 * ((x[i + k] - x[i])^2 + (y[i + k] - y[i])^2)
+    agg <- rowsum(sv[ok], bin[ok])
+    b <- as.integer(rownames(agg))
+    sums[b] <- sums[b] + agg[, 1]
+    counts <- counts + tabulate(bin[ok], n_bins)
+  }
+  keep <- counts > 0
+  data.frame(lag_days = (seq_len(n_bins) * width / 86400)[keep],
+             svf_km2 = (sums / pmax(counts, 1) / 1e6)[keep],
+             n_pairs = as.integer(counts[keep]))
 }

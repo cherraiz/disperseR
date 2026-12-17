@@ -113,7 +113,7 @@ sweep.disperseR <- function(data,
 
   combos <- expand.grid(grid, stringsAsFactors = FALSE, KEEP.OUT.ATTRS = FALSE)
   n_runs <- nrow(combos)
-  phase_levels <- c("ARP", "Type 0", "Type 1", "Type 2", "Type 3", "Type 2 or Type 1")
+  phase_levels <- c("ARP", "Type 0", "Type 1", "Type 2", "Type 3", "Undetermined")
 
   phases <- matrix(NA_character_, nrow = nrow(loc), ncol = n_runs)
   counts_list <- vector("list", n_runs)

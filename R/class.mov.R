@@ -11,6 +11,9 @@
 #'   \item \strong{Type 1:} Loop / Local fidelity. Origin and destination ARPs are identical.
 #'   \item \strong{Type 2:} Network expansion. Movement from a known ARP to a newly discovered ARP.
 #'   \item \strong{Type 3:} Internal transit. Movement between two different, previously known ARPs.
+#'   \item \strong{Undetermined:} The track ends while the animal is moving after an ARP, so the
+#'     destination is unknown: the movement could be a loop (Type 1), an expansion (Type 2) or,
+#'     if the individual had already visited two or more ARPs, an internal transit (Type 3).
 #' }
 #'
 #' @param data An object of class \code{disperseR} containing movement data and linked ARP clusters.
@@ -172,7 +175,7 @@ class.mov <- function(data,
         phases_df$phase_raw[i] <- "Type 0" # Unanchored (Initial movement)
         
       } else if (isFALSE(row$arp) & is.na(row$next_gr)) {
-        phases_df$phase_raw[i] <- "Type 2 or Type 1" # Ends without knowing destination
+        phases_df$phase_raw[i] <- "Undetermined" # Track ends while moving: destination unknown (Type 1, 2 or 3) / La trayectoria acaba en movimiento: destino desconocido
       }
       
       seen_clusters <- unique(c(seen_clusters, row$linked_clusters))
