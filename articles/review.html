@@ -80,18 +80,34 @@ the effect of each correction on the rest of the track.</p>
 package. It needs the packages <code>shiny</code> and
 <code>plotly</code>.</p>
 <div class="section level2">
-<h2 id="opening-the-window">Opening the window<a class="anchor" aria-label="anchor" href="#opening-the-window"></a>
+<h2 id="try-it">Try it<a class="anchor" aria-label="anchor" href="#try-it"></a>
 </h2>
+<p>This code classifies the simulated data, opens the window and, after
+<strong>Done</strong>, shows the corrections made:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://cherraiz.github.io/disperseR/">disperseR</a></span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># Classify the simulated data</span></span>
 <span><span class="va">eps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get.epsilon.html">get.epsilon</a></span><span class="op">(</span><span class="va">sim_states</span><span class="op">)</span></span>
 <span><span class="va">arp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get.arp.html">get.arp</a></span><span class="op">(</span><span class="va">sim_states</span>, epsilon <span class="op">=</span> <span class="va">eps</span>, delta.days <span class="op">=</span> <span class="fl">2</span>, pct.state1 <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span>
 <span><span class="va">mov</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/class.mov.html">class.mov</a></span><span class="op">(</span><span class="fu"><a href="../reference/link.arp.html">link.arp</a></span><span class="op">(</span><span class="va">arp</span>, thres <span class="op">=</span> <span class="fl">24</span> <span class="op">*</span> <span class="fl">3600</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">mov_ed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/review.disperseR.html">review.disperseR</a></span><span class="op">(</span><span class="va">mov</span><span class="op">)</span></span></code></pre></div>
-<p>The window opens in the RStudio viewer. Use
-<code>viewer = "window"</code> for a separate window or
+<span><span class="co"># Open the window in the RStudio viewer and press Done when finished</span></span>
+<span><span class="co"># (viewer = "browser" gives more room)</span></span>
+<span><span class="va">mov_ed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/review.disperseR.html">review.disperseR</a></span><span class="op">(</span><span class="va">mov</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Corrections made, and phases before and after them</span></span>
+<span><span class="va">mov_ed</span><span class="op">$</span><span class="va">edits</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span>automatic <span class="op">=</span> <span class="va">mov_ed</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">phase_auto</span>, corrected <span class="op">=</span> <span class="va">mov_ed</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">phase</span><span class="op">)</span></span></code></pre></div>
+<p>The examples below use the same data, so they can be repeated step by
+step: with M01, select a loop, merge two areas and remove a rest; with
+F05, turn a stopover into an area and look at its variogram.</p>
+</div>
+<div class="section level2">
+<h2 id="opening-the-window">Opening the window<a class="anchor" aria-label="anchor" href="#opening-the-window"></a>
+</h2>
+<p><code>review.disperseR(mov)</code> opens the window in the RStudio
+viewer. Use <code>viewer = "window"</code> for a separate window or
 <code>viewer = "browser"</code> for the web browser, which give more
 room for the map. Use <code>ids</code> to review only some
 individuals.</p>
